@@ -27,4 +27,8 @@ final class ExampleController
     public function neverCalled(): void {}
 
     public function notExtbaseAction(): void {}
+
+    public function initializeView(): void {}
+
+    public function renderStatic(): void {}
 }
