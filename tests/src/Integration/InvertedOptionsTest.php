@@ -24,6 +24,7 @@ final class InvertedOptionsTest extends InProcessTestCase
         $expected = array_merge(
             array_values(array_diff(Expectations::DEAD, Expectations::EVENT_API, Expectations::FLUID_ACCESS)),
             Expectations::CONTAINER_CALLS,
+            Expectations::DEAD_WITHOUT_EXTBASE_MODELS,
         );
 
         self::assertSame(self::withPublicApi($expected), $this->analyseFixtures());

@@ -9,6 +9,7 @@
 | Any class | `__construct`, because the container instantiates it |
 | Any class | Public `inject*` methods and a public `initializeObject`, which the container calls on autowired services. Both rows follow [`markConstructors`](configuration.md#markconstructors) |
 | Extbase controllers | Every `*Action` method, `initialize*Action` included, of a class extending `ActionController` |
+| Extbase domain objects | Public `get*`, `is*`, `has*`, `set*`, `add*` and `remove*` methods and non-static properties of a class implementing `DomainObjectInterface`, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | Dispatched events | Public methods and properties, with [`markEventApi`](configuration.md#markeventapi) |
 | Fluid templates | Getters and public properties named in variable paths, with [`markFluidAccess`](configuration.md#markfluidaccess) |
 

@@ -6,3 +6,4 @@ parameters:
 		markConstructors: false
 		markEventApi: true
 		markFluidAccess: true
+		markExtbaseModels: false
