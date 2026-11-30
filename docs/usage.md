@@ -22,6 +22,10 @@ parameters:
     - ext_localconf.php
 ```
 
+```bash
+vendor/bin/phpstan analyse
+```
+
 Calls from `ext_localconf.php` and `Configuration/` only count when they are analysed.
 
 ## PHPStan started from a subdirectory

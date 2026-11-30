@@ -55,6 +55,10 @@ parameters:
     - ext_localconf.php
 ```
 
+```bash
+vendor/bin/phpstan analyse
+```
+
 ```php
 // Configuration/Backend/AjaxRoutes.php
 'target' => FacetsModalController::class . '::configuration', // FacetsModalController::configuration counts as used
