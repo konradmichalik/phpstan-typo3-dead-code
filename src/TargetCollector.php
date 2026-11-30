@@ -28,7 +28,7 @@ use PhpParser\{Node, NodeVisitorAbstract};
 final class TargetCollector extends NodeVisitorAbstract
 {
     // Methods TYPO3 calls with method_exists() on an object registered below SC_OPTIONS, as of TYPO3 13 and 14.
-    // The list is flat on purpose: the hook arrays differ, but the method names do not overlap.
+    // The list is flat on purpose: a class registered for one hook also gets the names of the others, which keeps the rule simple.
     private const HOOK_METHODS = [
         // DataHandler
         'processDatamap_beforeStart',
@@ -102,11 +102,15 @@ final class TargetCollector extends NodeVisitorAbstract
         }
 
         if ($node instanceof Assign && $this->isScOptions($node->var)) {
-            $class = $this->classConstant($node->expr) ?? $this->className($node->expr) ?? $this->keyClass($node->var);
+            $classes = array_unique(array_filter([
+                $this->keyClass($node->var),
+                $this->classConstant($node->expr) ?? $this->className($node->expr),
+            ]));
 
-            return null === $class
-                ? []
-                : array_map(static fn (string $method): array => [$class, $method], self::HOOK_METHODS);
+            return array_merge(...array_map(
+                static fn (string $class): array => array_map(static fn (string $method): array => [$class, $method], self::HOOK_METHODS),
+                $classes,
+            ));
         }
 
         return [];
