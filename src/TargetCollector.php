@@ -80,7 +80,7 @@ final class TargetCollector extends NodeVisitorAbstract
             return null === $class ? [] : [[$class, $match[1]]];
         }
 
-        if ($node instanceof String_ && 1 === preg_match('/^(?:USER:)?\\\\?([\w\\\\]+)(?:::|->)(\w+)(?::.*)?$/', $node->value, $match)) {
+        if ($node instanceof String_ && 1 === preg_match('/^(?|USER:\\\\?([\w\\\\]+)(?:::|->)(\w+)(?::.*)?|\\\\?([\w\\\\]+)(?:::|->)(\w+))$/', $node->value, $match)) {
             return [[$match[1], $match[2]]];
         }
 

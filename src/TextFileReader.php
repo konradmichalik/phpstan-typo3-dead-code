@@ -32,7 +32,7 @@ final class TextFileReader
         $code = 'xml' === pathinfo($file, \PATHINFO_EXTENSION)
             ? html_entity_decode(preg_replace('~<!--.*?-->~s', '', $code) ?? '', \ENT_QUOTES | \ENT_XML1)
             : preg_replace(['~/\*.*?\*/~s', '~^\s*(?:#|//).*$~m'], '', $code) ?? '';
-        preg_match_all('/\\\\?([A-Za-z_][\w\\\\]*)(?:->|::)(\w+)/', $code, $matches, \PREG_SET_ORDER);
+        preg_match_all('/(?<![\w$])\\\\?([A-Za-z_][\w\\\\]*)(?:->|::)(\w+)/', $code, $matches, \PREG_SET_ORDER);
 
         return array_map(static fn (array $match): array => [$match[1], $match[2]], $matches);
     }

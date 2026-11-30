@@ -23,6 +23,8 @@ final class ScannedUtility
 
     public function fromSetup(): void {}
 
+    public function fromConf(): void {}
+
     public function matches(): void {}
 
     public function commentedOutXml(): void {}

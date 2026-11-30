@@ -66,4 +66,17 @@ final class PhpConfigurationReaderTest extends TestCase
             unlink($file);
         }
     }
+
+    public function testAcceptsTheUserPrefixAndArgumentOnlyForUserConditions(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'dead-code');
+        self::assertNotFalse($file);
+        file_put_contents($file, "<?php return ['a' => 'Fixture\\Project\\ScannedUtility->matches: some label', 'b' => 'USER:Fixture\\Project\\ScannedUtility->fromSetup:argument'];");
+
+        try {
+            self::assertSame([['Fixture\\Project\\ScannedUtility', 'fromSetup']], (new PhpConfigurationReader())->read($file));
+        } finally {
+            unlink($file);
+        }
+    }
 }

@@ -1,0 +1,2 @@
+# cat=basic; type=string; label=Callback
+callback = Fixture\Project\ScannedUtility::fromConf

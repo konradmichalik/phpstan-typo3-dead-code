@@ -51,4 +51,17 @@ final class TextFileReaderTest extends TestCase
 
         self::assertSame([['Fixture\Project\ScannedUtility', 'fromSetup']], $functions);
     }
+
+    public function testIgnoresVariablesAndReadsPlainTextFiles(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'dead-code');
+        self::assertNotFalse($file);
+        file_put_contents($file, "label = {\$foo->bar} \$this->baz\nfunc = Fixture\\Project\\ScannedUtility::fromConf\n");
+
+        try {
+            self::assertSame([['Fixture\\Project\\ScannedUtility', 'fromConf']], (new TextFileReader())->read($file));
+        } finally {
+            unlink($file);
+        }
+    }
 }
