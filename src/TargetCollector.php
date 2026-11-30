@@ -19,8 +19,6 @@ use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\{Node, NodeVisitorAbstract};
 
-use function in_array;
-
 /**
  * Collects `Foo::class . '::bar'`, `Foo::class . '->bar'`, `'Vendor\Foo::bar'`, `'Vendor\Foo->bar'`,
  * an invokable `'target' => Foo::class` and DataHandler hook classes registered in `SC_OPTIONS`.
@@ -29,32 +27,45 @@ use function in_array;
  */
 final class TargetCollector extends NodeVisitorAbstract
 {
-    // Methods the DataHandler calls on a registered hook object, per hook array, as of TYPO3 13 and 14.
-    private const DATA_HANDLER_HOOKS = [
-        'processDatamapClass' => [
-            'processDatamap_beforeStart',
-            'processDatamap_preProcessFieldArray',
-            'processDatamap_postProcessFieldArray',
-            'processDatamap_afterDatabaseOperations',
-            'processDatamap_afterAllOperations',
-            'checkRecordUpdateAccess',
-        ],
-        'processCmdmapClass' => [
-            'processCmdmap_beforeStart',
-            'processCmdmap_preProcess',
-            'processCmdmap',
-            'processCmdmap_postProcess',
-            'processCmdmap_afterFinish',
-            'processCmdmap_deleteAction',
-            'processCmdmap_discardAction',
-            'processTranslateTo_copyAction',
-        ],
-        'moveRecordClass' => [
-            'moveRecord',
-            'moveRecord_firstElementPostProcess',
-            'moveRecord_afterAnotherElementPostProcess',
-        ],
-        'checkModifyAccessList' => ['checkModifyAccessList'],
+    // Methods TYPO3 calls with method_exists() on an object registered below SC_OPTIONS, as of TYPO3 13 and 14.
+    // The list is flat on purpose: the hook arrays differ, but the method names do not overlap.
+    private const HOOK_METHODS = [
+        // DataHandler
+        'processDatamap_beforeStart',
+        'processDatamap_preProcessFieldArray',
+        'processDatamap_postProcessFieldArray',
+        'processDatamap_afterDatabaseOperations',
+        'processDatamap_afterAllOperations',
+        'checkRecordUpdateAccess',
+        'processCmdmap_beforeStart',
+        'processCmdmap_preProcess',
+        'processCmdmap',
+        'processCmdmap_postProcess',
+        'processCmdmap_afterFinish',
+        'processCmdmap_deleteAction',
+        'processCmdmap_discardAction',
+        'processTranslateTo_copyAction',
+        'moveRecord',
+        'moveRecord_firstElementPostProcess',
+        'moveRecord_afterAnotherElementPostProcess',
+        'checkModifyAccessList',
+        'checkFlexFormValue_beforeMerge',
+        // FormEngine and DataHandler form evaluations, registered below tce/formevals with the class as array key
+        'evaluateFieldValue',
+        'deevaluateFieldValue',
+        'returnFieldJS',
+        // EXT:form
+        'initializeFormElement',
+        'beforeRendering',
+        'afterSubmit',
+        'afterInitializeCurrentPage',
+        'beforeRemoveFromParentRenderable',
+        'beforeFormSave',
+        'beforeFormDuplicate',
+        'beforeFormDelete',
+        'beforeFormCreate',
+        'afterBuildingFinished',
+        'addAdditionalPropertyPaths',
     ];
 
     /** @var list<array{string, string}> */
@@ -90,42 +101,38 @@ final class TargetCollector extends NodeVisitorAbstract
             return null === $class ? [] : [[$class, '__invoke']];
         }
 
-        if ($node instanceof Assign) {
-            $methods = $this->dataHandlerHookMethods($node->var);
-            $class = $this->classConstant($node->expr) ?? $this->className($node->expr);
+        if ($node instanceof Assign && $this->isScOptions($node->var)) {
+            $class = $this->classConstant($node->expr) ?? $this->className($node->expr) ?? $this->keyClass($node->var);
 
-            return null === $methods || null === $class
+            return null === $class
                 ? []
-                : array_map(static fn (string $method): array => [$class, $method], $methods);
+                : array_map(static fn (string $method): array => [$class, $method], self::HOOK_METHODS);
         }
 
         return [];
     }
 
-    /**
-     * @return list<string>|null
-     */
-    private function dataHandlerHookMethods(Node $var): ?array
+    private function isScOptions(Node $var): bool
     {
-        $keys = [];
         while ($var instanceof ArrayDimFetch) {
-            if ($var->dim instanceof String_) {
-                $keys[] = $var->dim->value;
+            if ($var->dim instanceof String_ && 'SC_OPTIONS' === $var->dim->value) {
+                return true;
             }
             $var = $var->var;
         }
 
-        if (!in_array('t3lib/class.t3lib_tcemain.php', $keys, true)) {
+        return false;
+    }
+
+    // `...['formevals'][Foo::class] = ''` registers Foo as array key. A string key counts only with a namespace.
+    private function keyClass(Node $var): ?string
+    {
+        $key = $var instanceof ArrayDimFetch ? $var->dim : null;
+        if ($key instanceof String_ && !str_contains($key->value, '\\')) {
             return null;
         }
 
-        foreach ($keys as $key) {
-            if (isset(self::DATA_HANDLER_HOOKS[$key])) {
-                return self::DATA_HANDLER_HOOKS[$key];
-            }
-        }
-
-        return null;
+        return null === $key ? null : $this->classConstant($key) ?? $this->className($key);
     }
 
     private function classConstant(Node $node): ?string

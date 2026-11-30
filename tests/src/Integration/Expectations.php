@@ -47,6 +47,7 @@ final class Expectations
         'Unused Fixture\Project\FluidRecord::hasTags',
         'Unused Fixture\Project\FluidRecord::isPublished',
         'Unused Fixture\Project\FluidRecord::isVisible',
+        'Unused Fixture\Project\FormEvaluation::notAHook',
         'Unused Fixture\Project\NamedEvent::getName',
         'Unused Fixture\Project\NullsafeEvent::getValue',
         'Unused Fixture\Project\ServiceListener::notListening',

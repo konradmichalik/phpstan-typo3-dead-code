@@ -49,8 +49,18 @@ final class PhpConfigurationReaderTest extends TestCase
         self::assertContains(['Fixture\Project\DataHandlerHook', 'processDatamap_afterDatabaseOperations'], $targets);
         self::assertContains(['Fixture\Project\DataHandlerHook', 'processCmdmap_postProcess'], $targets);
         self::assertNotContains(['Fixture\Project\DataHandlerHook', 'notAHook'], $targets);
-        // ContextUtility is registered under a non-hook key and under another hook path.
-        self::assertNotContains('Fixture\Project\ContextUtility', array_column($targets, 0));
+        // ContextUtility is registered under SC_OPTIONS too, but it declares no hook method.
+        self::assertNotContains(['Fixture\Project\ContextUtility', 'getColor'], $targets);
+    }
+
+    public function testReadsHookClassesRegisteredAsArrayKey(): void
+    {
+        $targets = (new PhpConfigurationReader())->read(__DIR__.'/../Fixtures/Project/ext_localconf.php');
+
+        self::assertContains(['Fixture\Project\FormEvaluation', 'evaluateFieldValue'], $targets);
+        self::assertContains(['Fixture\Project\FormEvaluation', 'returnFieldJS'], $targets);
+        self::assertContains(['Fixture\Project\StringKeyEvaluation', 'evaluateFieldValue'], $targets);
+        self::assertNotContains(['Fixture\Project\FormEvaluation', 'notAHook'], $targets);
     }
 
     public function testSkipsFilesThatCannotBeParsed(): void
