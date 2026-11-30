@@ -83,7 +83,7 @@ final class TargetCollector extends NodeVisitorAbstract
     /**
      * @return list<array{string, string}>
      */
-    private function targetsOf(Node $node): array
+    public function targetsOf(Node $node): array
     {
         if ($node instanceof Concat && $node->right instanceof String_ && 1 === preg_match('/^(?:::|->)(\w+)$/', $node->right->value, $match)) {
             $class = $this->classConstant($node->left);
@@ -101,16 +101,30 @@ final class TargetCollector extends NodeVisitorAbstract
                 $this->classConstant($node->expr) ?? $this->className($node->expr),
             ]));
 
-            return array_merge(...array_map(
-                static fn (string $class): array => array_map(static fn (string $method): array => [$class, $method], self::HOOK_METHODS),
-                $classes,
-            ));
+            return self::hookTargets($classes);
         }
 
         return [];
     }
 
-    private function isScOptions(Node $var): bool
+    /**
+     * @param iterable<string> $classes
+     *
+     * @return list<array{string, string}> every hook method name for each class
+     */
+    public static function hookTargets(iterable $classes): array
+    {
+        $targets = [];
+        foreach ($classes as $class) {
+            foreach (self::HOOK_METHODS as $method) {
+                $targets[] = [$class, $method];
+            }
+        }
+
+        return $targets;
+    }
+
+    public function isScOptions(Node $var): bool
     {
         while ($var instanceof ArrayDimFetch) {
             if ($var->dim instanceof String_ && 'SC_OPTIONS' === $var->dim->value) {

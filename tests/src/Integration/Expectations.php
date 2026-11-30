@@ -52,7 +52,9 @@ final class Expectations
         'Unused Fixture\Project\FluidRecord::isVisible',
         'Unused Fixture\Project\FormEvaluation::notAHook',
         'Unused Fixture\Project\HelperArgument::setName',
+        'Unused Fixture\Project\HookRegistrar::register',
         'Unused Fixture\Project\NamedEvent::getName',
+        'Unused Fixture\Project\NestedHook::notAHook',
         'Unused Fixture\Project\NotAModel::getTitle',
         'Unused Fixture\Project\NotAModel::setTitle',
         'Unused Fixture\Project\Notification::getTemplate',
@@ -62,8 +64,12 @@ final class Expectations
         'Unused Fixture\Project\Post::getDefaults',
         'Unused Fixture\Project\Post::reset',
         'Unused Fixture\Project\Post::settle',
+        'Unused Fixture\Project\RegisteredCallback::notRun',
+        'Unused Fixture\Project\RegisteredHook::notAHook',
+        'Unused Fixture\Project\SelfRegistering::register',
         'Unused Fixture\Project\ServiceListener::notListening',
         'Unused Fixture\Project\UndispatchedEvent::getValue',
+        'Unused Fixture\Project\VariableHook::notAHook',
     ];
 
     public const EVENT_API = [
