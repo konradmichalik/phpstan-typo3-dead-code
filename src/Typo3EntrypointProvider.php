@@ -131,14 +131,14 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
         }
 
         $php = new PhpConfigurationReader();
-        $typoScript = new TypoScriptUserFuncReader();
+        $text = new TextFileReader();
         $services = new ServicesYamlReader();
 
         $entrypoints = [];
         foreach ($this->files() as $file) {
             $targets = match (true) {
-                str_ends_with($file, '.typoscript') => $typoScript->read($file),
                 str_ends_with($file, '.yaml') => $services->read($file),
+                in_array(pathinfo($file, \PATHINFO_EXTENSION), ['typoscript', 'tsconfig', 'xml', 'txt'], true) => $text->read($file),
                 default => $php->read($file),
             };
             foreach ($targets as [$class, $method]) {
@@ -186,14 +186,14 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
     {
         $files = [];
         foreach ($this->configurationDirectories() as $directory) {
-            foreach (['ext_localconf.php', 'ext_tables.php'] as $name) {
+            foreach (['ext_localconf.php', 'ext_tables.php', 'ext_typoscript_setup.typoscript', 'ext_typoscript_constants.typoscript', 'ext_conf_template.txt'] as $name) {
                 $path = dirname($directory).'/'.$name;
                 if (is_file($path)) {
                     $files[] = $path;
                 }
             }
 
-            $files = [...$files, ...$this->filesIn($directory, ['php', 'typoscript', 'yaml'])];
+            $files = [...$files, ...$this->filesIn($directory, ['php', 'typoscript', 'tsconfig', 'xml', 'txt', 'yaml'])];
         }
 
         return $files;

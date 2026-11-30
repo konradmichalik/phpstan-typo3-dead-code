@@ -1,0 +1,2 @@
+TCEFORM.tt_content.header.itemsProcFunc = Fixture\Project\ScannedUtility->fromTsConfig
+mod.wizards.postUserFunc = \Fixture\Project\ScannedUtility::fromPostUserFunc

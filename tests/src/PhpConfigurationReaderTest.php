@@ -39,6 +39,7 @@ final class PhpConfigurationReaderTest extends TestCase
         self::assertSame([
             ['Fixture\Project\ContextUtility', 'itemsProc'],
             ['Fixture\Project\ContextUtility', 'byTcaString'],
+            ['Fixture\Project\ScannedUtility', 'matches'],
         ], $targets);
     }
 
