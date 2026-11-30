@@ -25,6 +25,12 @@ final class HookRegistrar
             $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass'] ?? [],
         );
 
+        $nested = ['processDatamapClass' => [NestedHook::class]];
+        $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php'] = array_merge(
+            $nested,
+            $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php'] ?? [],
+        );
+
         $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['tce']['formevals'][RegisteredEvaluation::class] = '';
 
         $callback = 'Fixture\Project\RegisteredCallback->run';

@@ -18,8 +18,12 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\{Node, NodeFinder};
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ReflectionProvider;
+use PHPStan\Type\Constant\ConstantStringType;
+use PHPStan\Type\Type;
 use ShipMonk\PHPStan\DeadCode\Graph\{ClassMethodRef, ClassMethodUsage, UsageOrigin};
 use ShipMonk\PHPStan\DeadCode\Provider\{MemberUsageProvider, VirtualUsageData};
+
+use function in_array;
 
 /**
  * Reads registrations from the analysed PHP code, such as a hook registered in a class that `ext_localconf.php` calls.
@@ -40,23 +44,19 @@ final readonly class AnalysedRegistrationProvider implements MemberUsageProvider
     {
         $targets = $this->collector->targetsOf($node);
         if ($node instanceof Assign && $this->collector->isScOptions($node->var)) {
-            foreach ($this->classNamesIn($node->expr, $scope) as $class) {
-                foreach (TargetCollector::HOOK_METHODS as $method) {
-                    $targets[] = [$class, $method];
-                }
-            }
+            $targets = [...$targets, ...TargetCollector::hookTargets($this->classNamesIn($node->expr, $scope))];
         }
 
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('Registered in PHP code for TYPO3 to call'));
         $usages = [];
         foreach ($targets as [$class, $method]) {
-            $declaringClass = $this->declaringClass($class, $method);
+            $declaringClass = $this->declaringClass($this->resolveSelf($class, $scope), $method);
             if (null !== $declaringClass) {
-                $usages[] = new ClassMethodUsage($origin, new ClassMethodRef($declaringClass, $method, possibleDescendant: false));
+                $usages[strtolower($declaringClass.'::'.$method)] = new ClassMethodUsage($origin, new ClassMethodRef($declaringClass, $method, possibleDescendant: false));
             }
         }
 
-        return $usages;
+        return array_values($usages);
     }
 
     /**
@@ -68,20 +68,33 @@ final readonly class AnalysedRegistrationProvider implements MemberUsageProvider
     {
         $names = [];
         foreach ((new NodeFinder())->findInstanceOf([$expression], Expr::class) as $part) {
-            $type = $scope->getType($part);
-            foreach ($type->getConstantStrings() as $string) {
-                $names[$string->getValue()] = true;
-            }
-            foreach ($type->getConstantArrays() as $array) {
-                foreach ([...$array->getKeyTypes(), ...$array->getValueTypes()] as $item) {
-                    foreach ($item->getConstantStrings() as $string) {
-                        $names[$string->getValue()] = true;
-                    }
-                }
+            $names = [...$names, ...$this->constantStringsIn($scope->getType($part))];
+        }
+
+        return array_values(array_filter(array_unique($names), $this->reflectionProvider->hasClass(...)));
+    }
+
+    /**
+     * @return list<string> the strings of a type, and the keys and values of constant arrays at any depth
+     */
+    private function constantStringsIn(Type $type): array
+    {
+        $strings = array_map(static fn (ConstantStringType $string): string => $string->getValue(), $type->getConstantStrings());
+        foreach ($type->getConstantArrays() as $array) {
+            foreach ([...$array->getKeyTypes(), ...$array->getValueTypes()] as $item) {
+                $strings = [...$strings, ...$this->constantStringsIn($item)];
             }
         }
 
-        return array_values(array_filter(array_map(strval(...), array_keys($names)), $this->reflectionProvider->hasClass(...)));
+        return $strings;
+    }
+
+    // `self::class` is not resolved to a class name by the name resolver.
+    private function resolveSelf(string $class, Scope $scope): string
+    {
+        return $scope->isInClass() && in_array(strtolower($class), ['self', 'static'], true)
+            ? $scope->getClassReflection()->getName()
+            : $class;
     }
 
     // A registration may name a child class while the method lives in its parent or a trait.

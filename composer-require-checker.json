@@ -2,7 +2,9 @@
 	"symbol-whitelist": [
 		"PHPStan\\Analyser\\Scope",
 		"PHPStan\\Reflection\\ReflectionProvider",
+		"PHPStan\\Type\\Constant\\ConstantStringType",
 		"PHPStan\\Type\\ObjectType",
+		"PHPStan\\Type\\Type",
 		"PhpParser\\Error",
 		"PhpParser\\Node",
 		"PhpParser\\Node\\ArrayItem",
