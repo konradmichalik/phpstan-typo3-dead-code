@@ -32,6 +32,8 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 {
     private const ACTION_CONTROLLER = 'TYPO3\CMS\Extbase\Mvc\Controller\ActionController';
 
+    private const DOMAIN_OBJECT_INTERFACE = 'TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface';
+
     private const VIEW_HELPER_INTERFACE = 'TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperInterface';
 
     /** @var array<string, true>|null "declaringclass::method", lowercase */
@@ -94,7 +96,7 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 
         // The DataMapper, the persistence and the property mapper call these accessors, no PHP code does.
         if ($this->markExtbaseModels && $method->isPublic() && !$method->isStatic() && 1 === preg_match('/^(?:get|is|has|set|add|remove)[A-Z]/', $method->getName())
-            && $this->isDomainObject($method->getDeclaringClass()->getName())
+            && $this->extends($method->getDeclaringClass()->getName(), self::DOMAIN_OBJECT_INTERFACE)
         ) {
             return VirtualUsageData::withNote('Accessor of an Extbase domain object, called by Extbase');
         }
@@ -131,17 +133,7 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 
     private function isModelProperty(ReflectionProperty $property): bool
     {
-        return $this->markExtbaseModels && !$property->isStatic() && $this->isDomainObject($property->getDeclaringClass()->getName());
-    }
-
-    // Static reflection for the same reason as isExtbaseController().
-    private function isDomainObject(string $class): bool
-    {
-        $interface = 'TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface';
-
-        return $this->reflectionProvider->hasClass($interface)
-            && $this->reflectionProvider->hasClass($class)
-            && $this->reflectionProvider->getClass($class)->isSubclassOfClass($this->reflectionProvider->getClass($interface));
+        return $this->markExtbaseModels && !$property->isStatic() && $this->extends($property->getDeclaringClass()->getName(), self::DOMAIN_OBJECT_INTERFACE);
     }
 
     /**
