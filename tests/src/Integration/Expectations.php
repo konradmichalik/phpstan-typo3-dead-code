@@ -52,6 +52,8 @@ final class Expectations
         'Unused Fixture\Project\FormEvaluation::notAHook',
         'Unused Fixture\Project\HelperArgument::setName',
         'Unused Fixture\Project\HookRegistrar::register',
+        'Unused Fixture\Project\InternalEvent::getValue',
+        'Unused Fixture\Project\MixedEvent::getDetail',
         'Unused Fixture\Project\NestedHook::notAHook',
         'Unused Fixture\Project\NotAModel::getTitle',
         'Unused Fixture\Project\NotAModel::setTitle',
@@ -80,6 +82,7 @@ final class Expectations
         'Property Fixture\Project\ExampleEvent::$payload is never read',
         'Unused Fixture\Project\ConcreteNamedEvent::getName',
         'Unused Fixture\Project\ExampleEvent::getValue',
+        'Unused Fixture\Project\MixedEvent::getPublic',
         'Unused Fixture\Project\NamedEvent::getName',
         'Unused Fixture\Project\NullsafeEvent::getValue',
     ];

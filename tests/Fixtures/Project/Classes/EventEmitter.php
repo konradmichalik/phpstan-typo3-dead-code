@@ -56,6 +56,33 @@ final class UndispatchedEvent
     }
 }
 
+/**
+ * @internal
+ */
+final class InternalEvent
+{
+    public function getValue(): string
+    {
+        return '';
+    }
+}
+
+final class MixedEvent
+{
+    public function getPublic(): string
+    {
+        return '';
+    }
+
+    /**
+     * @internal
+     */
+    public function getDetail(): string
+    {
+        return '';
+    }
+}
+
 final class EventEmitter
 {
     public function __construct(
@@ -68,6 +95,8 @@ final class EventEmitter
         $this->dispatcher->dispatch(new ExampleEvent('payload'));
         $this->dispatchNamed(new ConcreteNamedEvent());
         $this->optionalDispatcher?->dispatch(new NullsafeEvent());
+        $this->dispatcher->dispatch(new InternalEvent());
+        $this->dispatcher->dispatch(new MixedEvent());
         new UndispatchedEvent();
     }
 

@@ -27,6 +27,7 @@ use ShipMonk\PHPStan\DeadCode\Provider\MemberUsageProvider;
 
 /**
  * Marks the public members of a PSR-14 event as used where it is dispatched, because listeners in other packages read them.
+ * An event or member tagged `@internal` is left to the detector.
  */
 final readonly class EventApiProvider implements MemberUsageProvider
 {
@@ -48,15 +49,28 @@ final readonly class EventApiProvider implements MemberUsageProvider
                 continue;
             }
 
+            $eventReflection = $this->reflectionProvider->getClass($className);
+            if ($eventReflection->isInternal()) {
+                continue;
+            }
+
             // The dispatched type may be an interface or base class, so implementations and overrides count too.
-            $event = $this->reflectionProvider->getClass($className)->getNativeReflection();
+            $event = $eventReflection->getNativeReflection();
             foreach ($event->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+                if ($eventReflection->getMethod($method->getName(), $scope)->isInternal()->yes()) {
+                    continue;
+                }
+
                 $usages[] = new ClassMethodUsage(
                     $origin,
                     new ClassMethodRef($method->getDeclaringClass()->getName(), $method->getName(), possibleDescendant: true),
                 );
             }
             foreach ($event->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+                if ($eventReflection->getProperty($property->getName(), $scope)->isInternal()->yes()) {
+                    continue;
+                }
+
                 $reference = new ClassPropertyRef($property->getDeclaringClass()->getName(), $property->getName(), possibleDescendant: true);
                 $usages[] = new ClassPropertyUsage($origin, $reference, AccessType::READ);
                 // Mutable events hand data back: listeners write the property and the emitter reads it.

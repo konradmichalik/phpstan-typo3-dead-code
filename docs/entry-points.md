@@ -14,7 +14,7 @@
 | Extbase domain objects | Public `get*`, `is*` and `has*` methods and non-static properties of a class implementing `DomainObjectInterface`, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | Extbase action arguments | Public `set*` methods of the parameter types of every `*Action` method, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | TYPO3 attributes | A method with `#[AsEventListener]` or `#[AsAllowedCallable]`, the method named by `method` in a class-level `#[AsEventListener]`, and the factory of a `#[WebhookMessage]` class: `createFromEvent`, or the name given by `method`. Only the named `method` argument is read, and a method inherited from a parent class is not covered |
-| Dispatched events | Public methods and properties, unless [`markEventApi`](configuration.md#markeventapi) is off |
+| Dispatched events | Public methods and properties, unless [`markEventApi`](configuration.md#markeventapi) is off or the event or member is tagged `@internal` |
 | Fluid templates | Getters and public properties named in variable paths, with [`markFluidAccess`](configuration.md#markfluidaccess) |
 
 ```php
