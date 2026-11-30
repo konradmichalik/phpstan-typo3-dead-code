@@ -42,3 +42,7 @@ services:
 			enabled: %typo3DeadCode.markExtbaseModels%
 		tags:
 			- shipmonk.deadCode.memberUsageProvider
+	-
+		class: KonradMichalik\PhpStanTypo3DeadCode\AnalysedRegistrationProvider
+		tags:
+			- shipmonk.deadCode.memberUsageProvider
