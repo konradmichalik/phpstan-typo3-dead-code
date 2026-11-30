@@ -29,7 +29,7 @@ final class TargetCollector extends NodeVisitorAbstract
 {
     // Methods TYPO3 calls with method_exists() on an object registered below SC_OPTIONS, as of TYPO3 13 and 14.
     // The list is flat on purpose: a class registered for one hook also gets the names of the others, which keeps the rule simple.
-    private const HOOK_METHODS = [
+    public const HOOK_METHODS = [
         // DataHandler
         'processDatamap_beforeStart',
         'processDatamap_preProcessFieldArray',
@@ -83,7 +83,7 @@ final class TargetCollector extends NodeVisitorAbstract
     /**
      * @return list<array{string, string}>
      */
-    private function targetsOf(Node $node): array
+    public function targetsOf(Node $node): array
     {
         if ($node instanceof Concat && $node->right instanceof String_ && 1 === preg_match('/^(?:::|->)(\w+)$/', $node->right->value, $match)) {
             $class = $this->classConstant($node->left);
@@ -116,7 +116,7 @@ final class TargetCollector extends NodeVisitorAbstract
         return [];
     }
 
-    private function isScOptions(Node $var): bool
+    public function isScOptions(Node $var): bool
     {
         while ($var instanceof ArrayDimFetch) {
             if ($var->dim instanceof String_ && 'SC_OPTIONS' === $var->dim->value) {

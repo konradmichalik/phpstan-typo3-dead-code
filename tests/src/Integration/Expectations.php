@@ -48,10 +48,14 @@ final class Expectations
         'Unused Fixture\Project\FluidRecord::isPublished',
         'Unused Fixture\Project\FluidRecord::isVisible',
         'Unused Fixture\Project\FormEvaluation::notAHook',
+        'Unused Fixture\Project\HookRegistrar::register',
         'Unused Fixture\Project\NamedEvent::getName',
         'Unused Fixture\Project\NullsafeEvent::getValue',
+        'Unused Fixture\Project\RegisteredCallback::notRun',
+        'Unused Fixture\Project\RegisteredHook::notAHook',
         'Unused Fixture\Project\ServiceListener::notListening',
         'Unused Fixture\Project\UndispatchedEvent::getValue',
+        'Unused Fixture\Project\VariableHook::notAHook',
     ];
 
     public const EVENT_API = [
