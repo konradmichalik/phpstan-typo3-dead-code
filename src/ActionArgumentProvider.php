@@ -24,7 +24,7 @@ use ShipMonk\PHPStan\DeadCode\Provider\{MemberUsageProvider, VirtualUsageData};
 /**
  * Marks the setters of the classes an Extbase action takes as arguments, because the property mapper calls them.
  *
- * The decision lives in the controller but concerns another class, so this cannot be a reflection-based provider.
+ * The argument may be an interface or base class, so the implementations and overrides of its setters count too.
  */
 final readonly class ActionArgumentProvider implements MemberUsageProvider
 {
@@ -42,22 +42,25 @@ final readonly class ActionArgumentProvider implements MemberUsageProvider
             return [];
         }
 
-        $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('Setter called by the Extbase property mapper'));
-        $usages = [];
+        $classNames = [];
         foreach ($node->getMethodReflection()->getVariants() as $variant) {
             foreach ($variant->getParameters() as $parameter) {
-                foreach ($parameter->getType()->getObjectClassNames() as $className) {
-                    $usages = [...$usages, ...$this->setterUsages($className, $origin)];
-                }
+                $classNames = [...$classNames, ...$parameter->getType()->getObjectClassNames()];
             }
         }
 
-        return $usages;
+        $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('Setter called by the Extbase property mapper'));
+
+        return array_merge(...array_map(
+            fn (string $className): array => $this->setterUsages($className, $origin),
+            array_unique($classNames),
+        ));
     }
 
     private function isAction(InClassMethodNode $node, Scope $scope): bool
     {
-        return str_ends_with($node->getMethodReflection()->getName(), 'Action')
+        return $node->getMethodReflection()->isPublic()
+            && str_ends_with($node->getMethodReflection()->getName(), 'Action')
             && $this->reflectionProvider->hasClass(self::ACTION_CONTROLLER)
             && $scope->isInClass()
             && $scope->getClassReflection()->isSubclassOfClass($this->reflectionProvider->getClass(self::ACTION_CONTROLLER));
@@ -75,7 +78,7 @@ final readonly class ActionArgumentProvider implements MemberUsageProvider
         $usages = [];
         foreach ($this->reflectionProvider->getClass($className)->getNativeReflection()->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
             if (!$method->isStatic() && 1 === preg_match('/^set[A-Z]/', $method->getName())) {
-                $usages[] = new ClassMethodUsage($origin, new ClassMethodRef($method->getDeclaringClass()->getName(), $method->getName(), possibleDescendant: false));
+                $usages[] = new ClassMethodUsage($origin, new ClassMethodRef($method->getDeclaringClass()->getName(), $method->getName(), possibleDescendant: true));
             }
         }
 

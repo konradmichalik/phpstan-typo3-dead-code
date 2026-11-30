@@ -21,5 +21,9 @@ final class NotificationController extends ActionController
 
     public function maybeAction(Notification|null $maybe, \stdClass $other): void {}
 
+    public function createAction(AbstractMessage $message): void {}
+
+    protected function resolveAction(HelperArgument $argument): void {}
+
     public function helper(HelperArgument $argument): void {}
 }

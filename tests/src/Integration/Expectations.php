@@ -80,6 +80,8 @@ final class Expectations
         'Property Fixture\Project\Post::$tags is never read',
         'Property Fixture\Project\Post::$tags is never written',
         'Property Fixture\Project\Post::$title is never written',
+        'Unused Fixture\Project\AbstractMessage::setSubject',
+        'Unused Fixture\Project\EmailMessage::setSubject',
         'Unused Fixture\Project\Notification::setRecipients',
         'Unused Fixture\Project\Notification::setTemplate',
         'Unused Fixture\Project\Post::addTag',
