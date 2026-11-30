@@ -22,7 +22,7 @@ final class InvertedOptionsTest extends InProcessTestCase
     public function testEveryOptionChangesItsMembers(): void
     {
         $expected = array_merge(
-            array_values(array_diff(Expectations::DEAD, Expectations::EVENT_API, Expectations::FLUID_ACCESS)),
+            array_values(array_diff(array_merge(Expectations::DEAD, Expectations::EVENT_API), Expectations::FLUID_ACCESS)),
             Expectations::CONTAINER_CALLS,
         );
 

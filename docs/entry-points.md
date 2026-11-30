@@ -9,7 +9,7 @@
 | Any class | `__construct`, because the container instantiates it |
 | Any class | Public `inject*` methods and a public `initializeObject`, which the container calls on autowired services. Both rows follow [`markConstructors`](configuration.md#markconstructors) |
 | Extbase controllers | Every `*Action` method, `initialize*Action` included, of a class extending `ActionController` |
-| Dispatched events | Public methods and properties, with [`markEventApi`](configuration.md#markeventapi) |
+| Dispatched events | Public methods and properties, unless [`markEventApi`](configuration.md#markeventapi) is off |
 | Fluid templates | Getters and public properties named in variable paths, with [`markFluidAccess`](configuration.md#markfluidaccess) |
 
 ```php

@@ -22,21 +22,16 @@ final class Expectations
     public const PUBLIC_API_IN_PROCESS = 'Unused Fixture\Project\ContextUtility::publicApi';
 
     public const DEAD = [
-        'Property Fixture\Project\ExampleEvent::$items is never read',
-        'Property Fixture\Project\ExampleEvent::$items is never written',
-        'Property Fixture\Project\ExampleEvent::$payload is never read',
         'Property Fixture\Project\FluidRecord::$identifier is never read',
         'Property Fixture\Project\FluidRecord::$tags is never read',
         'Property Fixture\Project\FluidRecord::$word is never read',
         'Unused Fixture\Other\ExampleController::list',
         'Unused Fixture\Project\BlogController::renderTeaser',
-        'Unused Fixture\Project\ConcreteNamedEvent::getName',
         'Unused Fixture\Project\ContextUtility::commentedOut',
         'Unused Fixture\Project\ContextUtility::deadUtility',
         'Unused Fixture\Project\DataHandlerHook::notAHook',
         'Unused Fixture\Project\ExampleController::neverCalled',
         'Unused Fixture\Project\ExampleController::notExtbaseAction',
-        'Unused Fixture\Project\ExampleEvent::getValue',
         'Unused Fixture\Project\ExampleRepository::injectHidden',
         'Unused Fixture\Project\FluidRecord::getAuthor',
         'Unused Fixture\Project\FluidRecord::getHeader',
@@ -47,12 +42,11 @@ final class Expectations
         'Unused Fixture\Project\FluidRecord::hasTags',
         'Unused Fixture\Project\FluidRecord::isPublished',
         'Unused Fixture\Project\FluidRecord::isVisible',
-        'Unused Fixture\Project\NamedEvent::getName',
-        'Unused Fixture\Project\NullsafeEvent::getValue',
         'Unused Fixture\Project\ServiceListener::notListening',
         'Unused Fixture\Project\UndispatchedEvent::getValue',
     ];
 
+    // Reported only while markEventApi is off.
     public const EVENT_API = [
         'Property Fixture\Project\ExampleEvent::$items is never read',
         'Property Fixture\Project\ExampleEvent::$items is never written',

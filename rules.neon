@@ -13,7 +13,7 @@ parameters:
 	typo3DeadCode:
 		configurationDirectory: null
 		markConstructors: true
-		markEventApi: false
+		markEventApi: true
 		markFluidAccess: false
 
 services:
