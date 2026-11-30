@@ -2,13 +2,15 @@
 
 | Source | Marked as used |
 |--------|----------------|
-| `Configuration/**/*.php` | Route targets `Foo::class . '::bar'` and `'Vendor\Foo::bar'`, an invokable `'target' => Foo::class` (`__invoke`), and TCA callbacks such as `'itemsProcFunc' => Foo::class . '->bar'` or `'userFunc' => 'Vendor\Foo->bar'` |
+| `Configuration/**/*.php` | Route targets `Foo::class . '::bar'` and `'Vendor\Foo::bar'`, and TCA callbacks such as `'itemsProcFunc' => Foo::class . '->bar'` or `'userFunc' => 'Vendor\Foo->bar'` |
 | `Configuration/**/*.typoscript`, `*.tsconfig`, `*.xml`, `*.txt` | Every `Vendor\Foo->bar` and `Vendor\Foo::bar` in the text, wherever it stands: `userFunc`, `postUserFunc`, a FlexForm `<itemsProcFunc>` or `<displayCond>USER:…`, TSconfig. Comments are excluded and XML entities such as `-&gt;` are decoded |
 | `Configuration/**/*.yaml` | In the `services` section: the `method` of a tag, such as an `event.listener` with `method: onEvent`, and a `factory` written as `['@Vendor\Foo', 'create']` or `['Vendor\Foo', 'create']`. A factory service registered under a name such as `@my.factory` is resolved through its `class` |
 | `ext_localconf.php`, `ext_tables.php`, `ext_typoscript_setup.typoscript`, `ext_typoscript_constants.typoscript`, `ext_conf_template.txt` | The same targets as in `Configuration/**/*.php` or the text files above, such as `'clearCachePostProc'][] = Foo::class . '->bar'`, and DataHandler hook classes registered as `processDatamapClass`, `processCmdmapClass`, `moveRecordClass` or `checkModifyAccessList`, whose hook methods such as `processDatamap_afterDatabaseOperations` count as used |
 | Any class | `__construct`, because the container instantiates it |
 | Any class | Public `inject*` methods and a public `initializeObject`, which the container calls on autowired services. Both rows follow [`markConstructors`](configuration.md#markconstructors) |
 | Extbase controllers | Every `*Action` method, `initialize*Action` included, of a class extending `ActionController` |
+| Extbase domain objects | Public `get*`, `is*`, `has*`, `set*`, `add*` and `remove*` methods and non-static properties of a class implementing `DomainObjectInterface`, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
+| Extbase action arguments | Public `set*` methods of the parameter types of every `*Action` method, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | Dispatched events | Public methods and properties, with [`markEventApi`](configuration.md#markeventapi) |
 | Fluid templates | Getters and public properties named in variable paths, with [`markFluidAccess`](configuration.md#markfluidaccess) |
 
