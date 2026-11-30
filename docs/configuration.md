@@ -6,6 +6,7 @@ parameters:
     configurationDirectory: ../../Configuration
     markConstructors: true
     markEventApi: false
+    markExtbaseModels: true
     markFluidAccess: false
 ```
 
@@ -30,6 +31,14 @@ Default: `false`
 Treats the public methods and properties of an event as used wherever it is passed to `EventDispatcherInterface::dispatch()`, because listeners in other packages read them and write public properties that are not readonly. Dispatched through an interface or base class, the implementations and overrides of its members count too.
 
 This also hides getters nobody reads, so it is off by default. Members that only a subclass declares and objects returned by the getters are not covered.
+
+## `markExtbaseModels`
+
+Default: `true`
+
+Treats the members of a class implementing `TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface` as used that Extbase reaches without a PHP call: public methods named `get*`, `is*`, `has*`, `set*`, `add*` and `remove*`, and every non-static property as read and written. The DataMapper writes the properties, the persistence reads them, the property mapper calls the setters and Fluid calls the getters.
+
+This also hides accessors and properties nobody uses, because the name is all that is checked. Set `false` to see them. Action arguments that are no domain objects are not covered.
 
 ## `markFluidAccess`
 

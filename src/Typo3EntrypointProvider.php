@@ -49,6 +49,7 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
         private readonly ?string $configurationDirectory,
         private readonly bool $markConstructors,
         private readonly bool $markFluidAccess,
+        private readonly bool $markExtbaseModels,
     ) {}
 
     protected function shouldMarkMethodAsUsed(ReflectionMethod $method): ?VirtualUsageData
@@ -71,6 +72,13 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
             return VirtualUsageData::withNote('Called from TYPO3 configuration (route target, TCA callback, TypoScript userFunc, DataHandler hook, or a Services.yaml tag or factory)');
         }
 
+        // The DataMapper, the persistence and the property mapper call these accessors, no PHP code does.
+        if ($this->markExtbaseModels && $method->isPublic() && 1 === preg_match('/^(?:get|is|has|set|add|remove)[A-Z]/', $method->getName())
+            && $this->isDomainObject($method->getDeclaringClass()->getName())
+        ) {
+            return VirtualUsageData::withNote('Accessor of an Extbase domain object, called by Extbase');
+        }
+
         // Fluid resolves {record.title} through getTitle(), isTitle() or hasTitle(), matching the name case-insensitively.
         if ($this->markFluidAccess && $method->isPublic() && 1 === preg_match('/^(?:get|is|has)(.+)$/i', $method->getName(), $match)
             && isset($this->fluidGetterNames()[strtolower($match[1])])
@@ -83,11 +91,37 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 
     protected function shouldMarkPropertyAsRead(ReflectionProperty $property): ?VirtualUsageData
     {
+        if ($this->isModelProperty($property)) {
+            return VirtualUsageData::withNote('Property of an Extbase domain object, read by the persistence');
+        }
+
         if ($this->markFluidAccess && $property->isPublic() && !$property->isStatic() && isset($this->fluidNames()[$property->getName()])) {
             return VirtualUsageData::withNote('Read in a Fluid template');
         }
 
         return null;
+    }
+
+    protected function shouldMarkPropertyAsWritten(ReflectionProperty $property): ?VirtualUsageData
+    {
+        return $this->isModelProperty($property)
+            ? VirtualUsageData::withNote('Property of an Extbase domain object, written by the DataMapper')
+            : null;
+    }
+
+    private function isModelProperty(ReflectionProperty $property): bool
+    {
+        return $this->markExtbaseModels && !$property->isStatic() && $this->isDomainObject($property->getDeclaringClass()->getName());
+    }
+
+    // Static reflection for the same reason as isExtbaseController().
+    private function isDomainObject(string $class): bool
+    {
+        $interface = 'TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface';
+
+        return $this->reflectionProvider->hasClass($interface)
+            && $this->reflectionProvider->hasClass($class)
+            && $this->reflectionProvider->getClass($class)->isSubclassOfClass($this->reflectionProvider->getClass($interface));
     }
 
     /**
