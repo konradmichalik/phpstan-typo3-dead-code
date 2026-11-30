@@ -28,7 +28,7 @@ final class ContextUtility
 
     public function deadUtility(): void {}
 
-    public function setContentObjectRenderer(): void {}
+    public function setcontentobjectrenderer(): void {}
 
     /**
      * @api

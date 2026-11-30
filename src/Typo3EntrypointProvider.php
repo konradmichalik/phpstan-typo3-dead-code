@@ -57,6 +57,9 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 
     protected function shouldMarkMethodAsUsed(ReflectionMethod $method): ?VirtualUsageData
     {
+        // method_exists() ignores the case, so the three convention methods are matched in lowercase.
+        $name = strtolower($method->getName());
+
         if ($this->markConstructors && '__construct' === $method->getName()) {
             return VirtualUsageData::withNote('Instantiated by the TYPO3 dependency injection container');
         }
@@ -68,19 +71,19 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 
         // Extbase resolves the action method from the request, so neither the call nor the action name is in PHP code.
         // initializeView() is declared by no interface, the ActionController finds it with method_exists().
-        if ((str_ends_with($method->getName(), 'Action') || 'initializeView' === $method->getName())
+        if ((str_ends_with($method->getName(), 'Action') || 'initializeview' === $name)
             && $this->extends($method->getDeclaringClass()->getName(), self::ACTION_CONTROLLER)
         ) {
             return VirtualUsageData::withNote('Extbase action or initializeView(), called by the ActionController');
         }
 
         // Fluid 4 falls back to renderStatic() with method_exists(), no interface declares it.
-        if ('renderStatic' === $method->getName() && $this->extends($method->getDeclaringClass()->getName(), self::VIEW_HELPER_INTERFACE)) {
+        if ('renderstatic' === $name && $this->extends($method->getDeclaringClass()->getName(), self::VIEW_HELPER_INTERFACE)) {
             return VirtualUsageData::withNote('Called by the Fluid ViewHelper');
         }
 
         // ContentObjectRenderer::callUserFunction() hands itself over with method_exists(), on any userFunc class.
-        if ($method->isPublic() && 'setContentObjectRenderer' === $method->getName()) {
+        if ($method->isPublic() && 'setcontentobjectrenderer' === $name) {
             return VirtualUsageData::withNote('Called by ContentObjectRenderer::callUserFunction()');
         }
 
