@@ -17,7 +17,6 @@ use FilesystemIterator;
 use PHPStan\Reflection\ReflectionProvider;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use ReflectionAttribute;
 use ReflectionMethod;
 use ReflectionProperty;
 use ShipMonk\PHPStan\DeadCode\Provider\{ReflectionBasedMemberUsageProvider, VirtualUsageData};
@@ -110,17 +109,17 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
         }
 
         $class = $method->getDeclaringClass();
-        $named = array_map(
-            static fn (ReflectionAttribute $attribute): mixed => $attribute->getArguments()['method'] ?? null,
-            $class->getAttributes(self::EVENT_LISTENER),
-        );
         // A webhook message names its factory with `method`, `createFromEvent` is the default.
-        $named = [...$named, ...array_map(
-            static fn (ReflectionAttribute $attribute): mixed => $attribute->getArguments()['method'] ?? 'createFromEvent',
-            $class->getAttributes(self::WEBHOOK_MESSAGE),
-        )];
+        foreach ([self::EVENT_LISTENER => null, self::WEBHOOK_MESSAGE => 'createFromEvent'] as $attribute => $default) {
+            foreach ($class->getAttributes($attribute) as $instance) {
+                $name = $instance->getArguments()['method'] ?? $default;
+                if (is_string($name) && 0 === strcasecmp($name, $method->getName())) {
+                    return true;
+                }
+            }
+        }
 
-        return in_array(strtolower($method->getName()), array_map(static fn (mixed $name): string => is_string($name) ? strtolower($name) : '', $named), true);
+        return false;
     }
 
     /**
