@@ -11,7 +11,7 @@
 | Extbase controllers | Every `*Action` method, `initialize*Action` included, and `initializeView` of a class extending `ActionController` |
 | ViewHelpers | `renderStatic` of a class implementing `ViewHelperInterface`, which Fluid 4 calls as a fallback and Fluid 5 no longer does |
 | Any class | A public `setContentObjectRenderer`, which `ContentObjectRenderer::callUserFunction()` calls on a userFunc class. The name alone decides, so it also keeps the method on a class that is no userFunc target |
-| Extbase domain objects | Public `get*`, `is*`, `has*`, `set*`, `add*` and `remove*` methods and non-static properties of a class implementing `DomainObjectInterface`, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
+| Extbase domain objects | Public `get*`, `is*` and `has*` methods and non-static properties of a class implementing `DomainObjectInterface`, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | Extbase action arguments | Public `set*` methods of the parameter types of every `*Action` method, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | TYPO3 attributes | A method with `#[AsEventListener]` or `#[AsAllowedCallable]`, the method named by `method` in a class-level `#[AsEventListener]`, and the factory of a `#[WebhookMessage]` class: `createFromEvent`, or the name given by `method`. Only the named `method` argument is read, and a method inherited from a parent class is not covered |
 | Dispatched events | Public methods and properties, unless [`markEventApi`](configuration.md#markeventapi) is off |

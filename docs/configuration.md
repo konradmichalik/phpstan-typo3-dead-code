@@ -36,7 +36,7 @@ This also hides getters nobody reads. Set `false` for a site package without lis
 
 Default: `true`
 
-Treats the members of a class implementing `TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface` as used that Extbase reaches without a PHP call: public methods named `get*`, `is*`, `has*`, `set*`, `add*` and `remove*`, and every non-static property as read and written. The DataMapper writes the properties, the persistence reads them, the property mapper calls the setters and Fluid calls the getters.
+Treats the members of a class implementing `TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface` as used that Extbase reaches without a PHP call: public methods named `get*`, `is*` and `has*`, and every non-static property as read and written. The DataMapper writes the properties directly and the persistence reads them. Setters, `add*` and `remove*` are not marked for the model itself, because the DataMapper never calls them: only the property mapper does, for the classes an Extbase action takes as arguments (see below).
 
 This also hides accessors and properties nobody uses, because the name is all that is checked. Set `false` to see them. The public setters of the classes an Extbase action takes as arguments count as used too, which covers plain DTOs: `set*` methods of the parameter types of every `*Action` method of an `ActionController`. Nested objects and demands built from settings are not covered, and neither are accessors a model inherits from a parent class that does not implement the interface.
 

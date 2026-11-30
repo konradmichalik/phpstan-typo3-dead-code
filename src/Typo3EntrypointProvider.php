@@ -108,11 +108,12 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
             return VirtualUsageData::withNote('Called from TYPO3 configuration (route target, TCA callback, TypoScript userFunc, DataHandler hook, or a Services.yaml tag or factory)');
         }
 
-        // The DataMapper, the persistence and the property mapper call these accessors, no PHP code does.
-        if ($this->markExtbaseModels && $method->isPublic() && !$method->isStatic() && 1 === preg_match('/^(?:get|is|has|set|add|remove)[A-Z]/', $method->getName())
+        // Fluid and the persistence call these getters, no PHP code does. Setters, add* and remove* are left out: the
+        // DataMapper assigns properties directly, only the property mapper calls setters, see ActionArgumentProvider.
+        if ($this->markExtbaseModels && $method->isPublic() && !$method->isStatic() && 1 === preg_match('/^(?:get|is|has)[A-Z]/', $method->getName())
             && $this->extends($method->getDeclaringClass()->getName(), self::DOMAIN_OBJECT_INTERFACE)
         ) {
-            return VirtualUsageData::withNote('Accessor of an Extbase domain object, called by Extbase');
+            return VirtualUsageData::withNote('Getter of an Extbase domain object, called by Extbase or Fluid');
         }
 
         if ($this->isAttributeTarget($method)) {

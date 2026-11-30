@@ -58,8 +58,11 @@ final class Expectations
         'Unused Fixture\Project\Notification::getTemplate',
         'Unused Fixture\Project\Notification::notASetter',
         'Unused Fixture\Project\NotificationController::helper',
+        'Unused Fixture\Project\Post::addTag',
         'Unused Fixture\Project\Post::getDefaults',
+        'Unused Fixture\Project\Post::removeTag',
         'Unused Fixture\Project\Post::reset',
+        'Unused Fixture\Project\Post::setTitle',
         'Unused Fixture\Project\Post::settle',
         'Unused Fixture\Project\RegisteredCallback::notRun',
         'Unused Fixture\Project\RegisteredHook::notAHook',
@@ -92,9 +95,6 @@ final class Expectations
         'Unused Fixture\Project\EmailMessage::setSubject',
         'Unused Fixture\Project\Notification::setRecipients',
         'Unused Fixture\Project\Notification::setTemplate',
-        'Unused Fixture\Project\Post::addTag',
-        'Unused Fixture\Project\Post::removeTag',
-        'Unused Fixture\Project\Post::setTitle',
     ];
 
     public const FLUID_ACCESS = [
