@@ -11,16 +11,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-use Fixture\Project\{ChildController, ExampleController, InvokableController, TraitController};
+use Fixture\Project\{ChildController, ExampleController, TraitController};
 
 return [
     'example_list' => [
         'path' => '/example/list',
         'target' => ExampleController::class.'::list',
-    ],
-    'example_invokable' => [
-        'path' => '/example/invokable',
-        'target' => InvokableController::class,
     ],
     'example_string' => [
         'path' => '/example/string',
