@@ -13,15 +13,15 @@ declare(strict_types=1);
 
 namespace KonradMichalik\PhpStanTypo3DeadCode;
 
-use PhpParser\Node\{ArrayItem, Identifier, Name};
 use PhpParser\Node\Expr\{ArrayDimFetch, Assign, ClassConstFetch};
 use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\{Identifier, Name};
 use PhpParser\Node\Scalar\String_;
 use PhpParser\{Node, NodeVisitorAbstract};
 
 /**
- * Collects `Foo::class . '::bar'`, `Foo::class . '->bar'`, `'Vendor\Foo::bar'`, `'Vendor\Foo->bar'`,
- * an invokable `'target' => Foo::class` and DataHandler hook classes registered in `SC_OPTIONS`.
+ * Collects `Foo::class . '::bar'`, `Foo::class . '->bar'`, `'Vendor\Foo::bar'`, `'Vendor\Foo->bar'`
+ * and classes registered below `SC_OPTIONS`, as value or as array key.
  *
  * Runs after the NameResolver and looks at a node when it is left, so its child names are resolved by then.
  */
@@ -93,12 +93,6 @@ final class TargetCollector extends NodeVisitorAbstract
 
         if ($node instanceof String_ && 1 === preg_match('/^\\\\?([\w\\\\]+)(?:::|->)(\w+)$/', $node->value, $match)) {
             return [[$match[1], $match[2]]];
-        }
-
-        if ($node instanceof ArrayItem && $node->key instanceof String_ && 'target' === $node->key->value) {
-            $class = $this->classConstant($node->value);
-
-            return null === $class ? [] : [[$class, '__invoke']];
         }
 
         if ($node instanceof Assign && $this->isScOptions($node->var)) {

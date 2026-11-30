@@ -1,6 +1,7 @@
 {
 	"symbol-whitelist": [
 		"PHPStan\\Analyser\\Scope",
+		"PHPStan\\Node\\InClassMethodNode",
 		"PHPStan\\Reflection\\ReflectionProvider",
 		"PHPStan\\Type\\Constant\\ConstantStringType",
 		"PHPStan\\Type\\ObjectType",

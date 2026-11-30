@@ -3,6 +3,7 @@ parametersSchema:
 		configurationDirectory: schema(string(), nullable())
 		markConstructors: bool()
 		markEventApi: bool()
+		markExtbaseModels: bool()
 		markFluidAccess: bool()
 	])
 
@@ -14,6 +15,7 @@ parameters:
 		configurationDirectory: null
 		markConstructors: true
 		markEventApi: false
+		markExtbaseModels: true
 		markFluidAccess: false
 
 services:
@@ -25,12 +27,19 @@ services:
 			configurationDirectory: %typo3DeadCode.configurationDirectory%
 			markConstructors: %typo3DeadCode.markConstructors%
 			markFluidAccess: %typo3DeadCode.markFluidAccess%
+			markExtbaseModels: %typo3DeadCode.markExtbaseModels%
 		tags:
 			- shipmonk.deadCode.memberUsageProvider
 	-
 		class: KonradMichalik\PhpStanTypo3DeadCode\EventApiProvider
 		arguments:
 			enabled: %typo3DeadCode.markEventApi%
+		tags:
+			- shipmonk.deadCode.memberUsageProvider
+	-
+		class: KonradMichalik\PhpStanTypo3DeadCode\ActionArgumentProvider
+		arguments:
+			enabled: %typo3DeadCode.markExtbaseModels%
 		tags:
 			- shipmonk.deadCode.memberUsageProvider
 	-
