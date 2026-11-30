@@ -28,6 +28,7 @@ final class Expectations
         'Property Fixture\Project\FluidRecord::$identifier is never read',
         'Property Fixture\Project\FluidRecord::$tags is never read',
         'Property Fixture\Project\FluidRecord::$word is never read',
+        'Property Fixture\Project\Post::$instances is never read',
         'Unused Fixture\Other\ExampleController::list',
         'Unused Fixture\Project\AttributedService::notAnEntryPoint',
         'Unused Fixture\Project\BlogController::renderTeaser',
@@ -51,8 +52,17 @@ final class Expectations
         'Unused Fixture\Project\FluidRecord::hasTags',
         'Unused Fixture\Project\FluidRecord::isPublished',
         'Unused Fixture\Project\FluidRecord::isVisible',
+        'Unused Fixture\Project\HelperArgument::setName',
         'Unused Fixture\Project\NamedEvent::getName',
+        'Unused Fixture\Project\NotAModel::getTitle',
+        'Unused Fixture\Project\NotAModel::setTitle',
+        'Unused Fixture\Project\Notification::getTemplate',
+        'Unused Fixture\Project\Notification::notASetter',
+        'Unused Fixture\Project\NotificationController::helper',
         'Unused Fixture\Project\NullsafeEvent::getValue',
+        'Unused Fixture\Project\Post::getDefaults',
+        'Unused Fixture\Project\Post::reset',
+        'Unused Fixture\Project\Post::settle',
         'Unused Fixture\Project\ServiceListener::notListening',
         'Unused Fixture\Project\UndispatchedEvent::getValue',
     ];
@@ -67,6 +77,22 @@ final class Expectations
         'Unused Fixture\Project\NullsafeEvent::getValue',
     ];
 
+    // Reported only while markExtbaseModels is off and markFluidAccess hides the getters it matches by name.
+    public const DEAD_WITHOUT_EXTBASE_MODELS = [
+        'Property Fixture\Project\Post::$published is never read',
+        'Property Fixture\Project\Post::$published is never written',
+        'Property Fixture\Project\Post::$tags is never read',
+        'Property Fixture\Project\Post::$tags is never written',
+        'Property Fixture\Project\Post::$title is never written',
+        'Unused Fixture\Project\AbstractMessage::setSubject',
+        'Unused Fixture\Project\EmailMessage::setSubject',
+        'Unused Fixture\Project\Notification::setRecipients',
+        'Unused Fixture\Project\Notification::setTemplate',
+        'Unused Fixture\Project\Post::addTag',
+        'Unused Fixture\Project\Post::removeTag',
+        'Unused Fixture\Project\Post::setTitle',
+    ];
+
     public const FLUID_ACCESS = [
         'Property Fixture\Project\FluidRecord::$identifier is never read',
         'Unused Fixture\Project\FluidRecord::getAuthor',
@@ -76,6 +102,7 @@ final class Expectations
         'Unused Fixture\Project\FluidRecord::hasTags',
         'Unused Fixture\Project\FluidRecord::isPublished',
         'Unused Fixture\Project\FluidRecord::isVisible',
+        'Unused Fixture\Project\NotAModel::getTitle',
     ];
 
     public const CONTAINER_CALLS = [

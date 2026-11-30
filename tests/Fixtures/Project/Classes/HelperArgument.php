@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Fixture\Project;
 
-final class InvokableController
+final class HelperArgument
 {
-    public function __invoke(): void {}
+    public function setName(string $name): void {}
 }

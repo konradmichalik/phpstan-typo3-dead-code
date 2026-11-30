@@ -24,7 +24,6 @@ final class PhpConfigurationReaderTest extends TestCase
 
         self::assertSame([
             ['Fixture\Project\ExampleController', 'list'],
-            ['Fixture\Project\InvokableController', '__invoke'],
             ['Fixture\Project\ExampleController', 'byString'],
             ['Fixture\Project\ChildController', 'inherited'],
             ['Fixture\Project\TraitController', 'fromTrait'],
