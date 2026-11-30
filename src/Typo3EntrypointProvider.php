@@ -15,6 +15,7 @@ namespace KonradMichalik\PhpStanTypo3DeadCode;
 
 use FilesystemIterator;
 use PHPStan\Reflection\ReflectionProvider;
+use RecursiveCallbackFilterIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionMethod;
@@ -24,12 +25,18 @@ use SplFileInfo;
 
 use function dirname;
 use function in_array;
+use function is_array;
 
 /**
  * Marks methods as used that TYPO3 calls from configuration instead of PHP code.
  */
 final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 {
+    private const SKIPPED_DIRECTORIES = ['vendor', 'node_modules', '.git', 'Tests', 'Resources'];
+
+    /** @var list<string>|null */
+    private ?array $configurationDirectories = null;
+
     /** @var array<string, true>|null "declaringclass::method", lowercase */
     private ?array $entrypoints = null;
 
@@ -222,21 +229,65 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
     }
 
     // PHPStan often runs from a subdirectory such as Tests/CGL, so the working directory says little.
-    // The analysed Configuration directory is what the project already points PHPStan at.
+    // The analysed paths are what the project already points PHPStan at: a Configuration directory itself, or a
+    // directory such as packages/ that holds extensions.
     /**
      * @return list<string>
      */
     private function configurationDirectories(): array
     {
-        if (null !== $this->configurationDirectory) {
-            return [$this->configurationDirectory];
+        if (null !== $this->configurationDirectories) {
+            return $this->configurationDirectories;
         }
 
-        $analysed = array_values(array_filter(
-            $this->analysedPaths,
-            static fn (string $path): bool => 'Configuration' === basename($path) && is_dir($path),
-        ));
+        if (null !== $this->configurationDirectory) {
+            return $this->configurationDirectories = [$this->configurationDirectory];
+        }
 
-        return [] !== $analysed ? $analysed : [$this->currentWorkingDirectory.'/Configuration'];
+        $directories = [];
+        foreach ($this->analysedPaths as $path) {
+            if (is_dir($path)) {
+                $directories = [...$directories, ...('Configuration' === basename($path) ? [$path] : $this->extensionConfigurationDirectories($path))];
+            }
+        }
+
+        return $this->configurationDirectories = [] !== $directories
+            ? array_values(array_unique($directories))
+            : [$this->currentWorkingDirectory.'/Configuration'];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function extensionConfigurationDirectories(string $directory): array
+    {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveCallbackFilterIterator(
+                new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+                static fn (SplFileInfo $file): bool => $file->isDir() && !in_array($file->getFilename(), self::SKIPPED_DIRECTORIES, true),
+            ),
+            RecursiveIteratorIterator::SELF_FIRST,
+        );
+
+        $directories = [];
+        foreach ($iterator as $file) {
+            // A namespace folder such as Classes/Configuration has no extension next to it.
+            if ($file instanceof SplFileInfo && 'Configuration' === $file->getFilename() && $this->isExtension(dirname($file->getPathname()))) {
+                $directories[] = $file->getPathname();
+            }
+        }
+
+        return $directories;
+    }
+
+    private function isExtension(string $directory): bool
+    {
+        if (is_file($directory.'/ext_emconf.php')) {
+            return true;
+        }
+
+        $composer = is_file($directory.'/composer.json') ? json_decode((string) file_get_contents($directory.'/composer.json'), true) : null;
+
+        return is_array($composer) && 'typo3-cms-extension' === ($composer['type'] ?? null);
     }
 }

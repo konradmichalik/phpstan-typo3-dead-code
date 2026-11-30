@@ -1,0 +1,1 @@
+lib.fromOther.userFunc = Fixture\Packages\OtherUtility->fromComposer

@@ -42,7 +42,7 @@ parameters:
 vendor/bin/phpstan analyse --autoload-file=../../vendor/autoload.php
 ```
 
-- The provider finds the configuration through the analysed `Configuration` path. Without such a path it falls back to `Configuration/` in the working directory, which is the wrong place here, and every route target and callback is reported. Alternatively, set [`configurationDirectory`](configuration.md#configurationdirectory).
+- The provider finds the configuration through the analysed `Configuration` path, or through the extensions below an analysed directory such as `packages/`. Without either it falls back to `Configuration/` in the working directory, which is the wrong place here, and every route target and callback is reported. Alternatively, set [`configurationDirectory`](configuration.md#configurationdirectory).
 - `--autoload-file` makes the detector recognise overrides of the extension's own dependencies. In a trial `bootstrapFiles` did not help, the command line option did.
 
 With both in place the result matched a run from the project root on four extensions.

@@ -39,6 +39,16 @@ final class DeadCodeDetectorTest extends TestCase
         self::assertSame(Expectations::DEAD, $this->analyse('phpstan.fallback.neon', dirname(__DIR__, 2).'/Fixtures/Project'));
     }
 
+    public function testFindsTheExtensionsBelowAnAnalysedDirectory(): void
+    {
+        // The Classes/Configuration and Tests/Configuration directories are no extensions, their TypoScript is not read.
+        self::assertSame([
+            'Unused Fixture\Packages\OtherUtility::neverCalled',
+            'Unused Fixture\Packages\PackageUtility::decoyMethod',
+            'Unused Fixture\Packages\PackageUtility::skippedMethod',
+        ], $this->analyse('phpstan.packages.neon', sys_get_temp_dir()));
+    }
+
     /**
      * @return list<string>
      */

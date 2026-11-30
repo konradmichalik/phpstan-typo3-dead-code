@@ -1,0 +1,1 @@
+lib.fromPackage.userFunc = Fixture\Packages\PackageUtility->viaTypoScript
