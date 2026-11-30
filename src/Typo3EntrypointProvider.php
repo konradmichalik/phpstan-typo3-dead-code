@@ -35,7 +35,7 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
     private const SKIPPED_DIRECTORIES = ['vendor', 'node_modules', '.git', 'Tests', 'Resources'];
 
     /** @var list<string>|null */
-    private ?array $configurationDirectories = null;
+    private ?array $discoveredDirectories = null;
 
     /** @var array<string, true>|null "declaringclass::method", lowercase */
     private ?array $entrypoints = null;
@@ -236,24 +236,32 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
      */
     private function configurationDirectories(): array
     {
-        if (null !== $this->configurationDirectories) {
-            return $this->configurationDirectories;
-        }
-
         if (null !== $this->configurationDirectory) {
-            return $this->configurationDirectories = [$this->configurationDirectory];
+            return [$this->configurationDirectory];
         }
 
+        return $this->discoveredDirectories ??= $this->discoverConfigurationDirectories();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function discoverConfigurationDirectories(): array
+    {
         $directories = [];
         foreach ($this->analysedPaths as $path) {
-            if (is_dir($path)) {
-                $directories = [...$directories, ...('Configuration' === basename($path) ? [$path] : $this->extensionConfigurationDirectories($path))];
+            if (!is_dir($path)) {
+                continue;
+            }
+
+            if ('Configuration' === basename($path)) {
+                $directories[] = $path;
+            } else {
+                array_push($directories, ...$this->extensionConfigurationDirectories($path));
             }
         }
 
-        return $this->configurationDirectories = [] !== $directories
-            ? array_values(array_unique($directories))
-            : [$this->currentWorkingDirectory.'/Configuration'];
+        return [] !== $directories ? array_values(array_unique($directories)) : [$this->currentWorkingDirectory.'/Configuration'];
     }
 
     /**
@@ -261,12 +269,22 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
      */
     private function extensionConfigurationDirectories(string $directory): array
     {
+        // A symlinked extension is followed once, so a link back to a parent directory cannot loop.
+        $visited = [];
         $iterator = new RecursiveIteratorIterator(
             new RecursiveCallbackFilterIterator(
-                new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-                static fn (SplFileInfo $file): bool => $file->isDir() && !in_array($file->getFilename(), self::SKIPPED_DIRECTORIES, true),
+                new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS),
+                static function (SplFileInfo $file) use (&$visited): bool {
+                    $real = $file->getRealPath();
+                    if (!$file->isDir() || in_array($file->getFilename(), self::SKIPPED_DIRECTORIES, true) || false === $real || isset($visited[$real])) {
+                        return false;
+                    }
+
+                    return $visited[$real] = true;
+                },
             ),
             RecursiveIteratorIterator::SELF_FIRST,
+            RecursiveIteratorIterator::CATCH_GET_CHILD,
         );
 
         $directories = [];

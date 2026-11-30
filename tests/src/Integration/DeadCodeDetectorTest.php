@@ -49,6 +49,30 @@ final class DeadCodeDetectorTest extends TestCase
         ], $this->analyse('phpstan.packages.neon', sys_get_temp_dir()));
     }
 
+    public function testFollowsAnExtensionThatIsASymlink(): void
+    {
+        $packages = sys_get_temp_dir().'/dead-code-'.bin2hex(random_bytes(4));
+        $configuration = $packages.'.neon';
+        $fixtures = dirname(__DIR__, 2).'/Fixtures/Packages/other_ext';
+        mkdir($packages);
+        symlink($fixtures, $packages.'/linked_ext');
+        file_put_contents($configuration, sprintf(
+            "includes:\n\t- %%rootDir%%/../../shipmonk/dead-code-detector/rules.neon\n\t- %s\n\nparameters:\n\tlevel: 0\n\tscanDirectories:\n\t\t- %s\n\tpaths:\n\t\t- %s\n\t\t- %s\n",
+            dirname(__DIR__, 3).'/rules.neon',
+            dirname(__DIR__, 2).'/Stubs',
+            $fixtures.'/Classes',
+            $packages,
+        ));
+
+        try {
+            self::assertSame(['Unused Fixture\\Packages\\OtherUtility::neverCalled'], $this->analyse($configuration, sys_get_temp_dir()));
+        } finally {
+            unlink($configuration);
+            unlink($packages.'/linked_ext');
+            rmdir($packages);
+        }
+    }
+
     /**
      * @return list<string>
      */
@@ -60,7 +84,7 @@ final class DeadCodeDetectorTest extends TestCase
             escapeshellarg($workingDirectory ?? $root),
             escapeshellarg(\PHP_BINARY),
             escapeshellarg($root.'/vendor/bin/phpstan'),
-            escapeshellarg(__DIR__.'/'.$configuration),
+            escapeshellarg(str_starts_with($configuration, '/') ? $configuration : __DIR__.'/'.$configuration),
             escapeshellarg($root.'/vendor/autoload.php'),
         );
 

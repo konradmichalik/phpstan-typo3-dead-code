@@ -15,7 +15,7 @@ Default: none
 
 Directory scanned for PHP, TypoScript, TSconfig, FlexForm (`*.xml`), text and YAML files. `ext_localconf.php`, `ext_tables.php`, `ext_typoscript_setup.typoscript`, `ext_typoscript_constants.typoscript` and `ext_conf_template.txt` next to it are read as well. A relative path is resolved from the directory of the `.neon` file that sets it.
 
-Without it, an analysed path named `Configuration` is used. For every other analysed directory, such as `packages/`, each `Configuration` directory below it counts whose parent holds an extension: an `ext_emconf.php`, or a `composer.json` of type `typo3-cms-extension`. `vendor`, `node_modules`, `.git`, `Tests` and `Resources` are skipped. If none is found, `Configuration/` in the working directory is used.
+Without it, an analysed path named `Configuration` is used. For every other analysed directory, such as `packages/`, each `Configuration` directory below it counts whose parent holds an extension: an `ext_emconf.php`, or a `composer.json` of type `typo3-cms-extension`. `vendor`, `node_modules`, `.git`, `Tests` and `Resources` are skipped. A symlinked extension is followed. If none is found, `Configuration/` in the working directory is used.
 
 ## `markConstructors`
 
