@@ -17,7 +17,7 @@ A PHPStan extension for [`shipmonk/dead-code-detector`](https://github.com/shipm
 - `src/ActionArgumentProvider.php`: node-based provider that marks the setters of the parameter types of Extbase actions (`markExtbaseModels`)
 - `src/AnalysedRegistrationProvider.php`: node-based provider that applies the `TargetCollector` matching to the analysed PHP code, and to the constant parts of an assignment to `SC_OPTIONS`, with a virtual usage origin
 - `src/EventApiProvider.php`: node-based provider for `EventDispatcherInterface::dispatch()` calls (`markEventApi`)
-- `src/PhpConfigurationReader.php` with `src/TargetCollector.php`, `src/TypoScriptUserFuncReader.php`, `src/ServicesYamlReader.php`, `src/FluidTemplateReader.php`: read targets from configuration files and templates
+- `src/PhpConfigurationReader.php` with `src/TargetCollector.php`, `src/TextFileReader.php`, `src/ServicesYamlReader.php`, `src/FluidTemplateReader.php`: read targets from configuration files and templates
 - `tests/src/`: PHPUnit tests mirroring `src/` (namespace `KonradMichalik\PhpStanTypo3DeadCode\Tests\`), integration tests in `tests/src/Integration/`
 - `tests/Fixtures/Project/`: a small TYPO3-like project the integration tests analyse, in the `autoload-dev` classmap
 - `tests/Stubs/`: TYPO3 and PSR stubs, deliberately outside the autoloader

@@ -70,6 +70,7 @@ final class Expectations
         'Unused Fixture\Project\Post::settle',
         'Unused Fixture\Project\RegisteredCallback::notRun',
         'Unused Fixture\Project\RegisteredHook::notAHook',
+        'Unused Fixture\Project\ScannedUtility::commentedOutXml',
         'Unused Fixture\Project\SelfRegistering::register',
         'Unused Fixture\Project\ServiceListener::notListening',
         'Unused Fixture\Project\UndispatchedEvent::getValue',

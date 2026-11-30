@@ -14,7 +14,7 @@ parameters:
 
 Default: none
 
-Directory scanned for PHP, TypoScript and YAML files. `ext_localconf.php` and `ext_tables.php` next to it are read as well. A relative path is resolved from the directory of the `.neon` file that sets it.
+Directory scanned for PHP, TypoScript, TSconfig, FlexForm (`*.xml`), text and YAML files. `ext_localconf.php`, `ext_tables.php`, `ext_typoscript_setup.typoscript`, `ext_typoscript_constants.typoscript` and `ext_conf_template.txt` next to it are read as well. A relative path is resolved from the directory of the `.neon` file that sets it.
 
 Without it, the analysed path named `Configuration` is used, or `Configuration/` in the working directory if there is none.
 
