@@ -9,6 +9,7 @@
 | Any class | `__construct`, because the container instantiates it |
 | Any class | Public `inject*` methods and a public `initializeObject`, which the container calls on autowired services. Both rows follow [`markConstructors`](configuration.md#markconstructors) |
 | Extbase controllers | Every `*Action` method, `initialize*Action` included, of a class extending `ActionController` |
+| TYPO3 attributes | A method with `#[AsEventListener]` or `#[AsAllowedCallable]`, the method named by `method` in a class-level `#[AsEventListener]`, and the factory of a `#[WebhookMessage]` class: `createFromEvent`, or the name given by `method`. Only the named `method` argument is read |
 | Dispatched events | Public methods and properties, with [`markEventApi`](configuration.md#markeventapi) |
 | Fluid templates | Getters and public properties named in variable paths, with [`markFluidAccess`](configuration.md#markfluidaccess) |
 

@@ -17,6 +17,7 @@ use FilesystemIterator;
 use PHPStan\Reflection\ReflectionProvider;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionAttribute;
 use ReflectionMethod;
 use ReflectionProperty;
 use ShipMonk\PHPStan\DeadCode\Provider\{ReflectionBasedMemberUsageProvider, VirtualUsageData};
@@ -24,12 +25,19 @@ use SplFileInfo;
 
 use function dirname;
 use function in_array;
+use function is_string;
 
 /**
  * Marks methods as used that TYPO3 calls from configuration instead of PHP code.
  */
 final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 {
+    private const EVENT_LISTENER = 'TYPO3\CMS\Core\Attribute\AsEventListener';
+
+    private const ALLOWED_CALLABLE = 'TYPO3\CMS\Core\Attribute\AsAllowedCallable';
+
+    private const WEBHOOK_MESSAGE = 'TYPO3\CMS\Core\Attribute\WebhookMessage';
+
     /** @var array<string, true>|null "declaringclass::method", lowercase */
     private ?array $entrypoints = null;
 
@@ -71,6 +79,10 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
             return VirtualUsageData::withNote('Called from TYPO3 configuration (route target, TCA callback, TypoScript userFunc, DataHandler hook, or a Services.yaml tag or factory)');
         }
 
+        if ($this->isAttributeTarget($method)) {
+            return VirtualUsageData::withNote('Called by TYPO3 through a PHP attribute');
+        }
+
         // Fluid resolves {record.title} through getTitle(), isTitle() or hasTitle(), matching the name case-insensitively.
         if ($this->markFluidAccess && $method->isPublic() && 1 === preg_match('/^(?:get|is|has)(.+)$/i', $method->getName(), $match)
             && isset($this->fluidGetterNames()[strtolower($match[1])])
@@ -88,6 +100,27 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
         }
 
         return null;
+    }
+
+    // Attributes are read by name and arguments only, so this works while the attribute class is not loadable.
+    private function isAttributeTarget(ReflectionMethod $method): bool
+    {
+        if ([] !== $method->getAttributes(self::EVENT_LISTENER) || [] !== $method->getAttributes(self::ALLOWED_CALLABLE)) {
+            return true;
+        }
+
+        $class = $method->getDeclaringClass();
+        $named = array_map(
+            static fn (ReflectionAttribute $attribute): mixed => $attribute->getArguments()['method'] ?? null,
+            $class->getAttributes(self::EVENT_LISTENER),
+        );
+        // A webhook message names its factory with `method`, `createFromEvent` is the default.
+        $named = [...$named, ...array_map(
+            static fn (ReflectionAttribute $attribute): mixed => $attribute->getArguments()['method'] ?? 'createFromEvent',
+            $class->getAttributes(self::WEBHOOK_MESSAGE),
+        )];
+
+        return in_array(strtolower($method->getName()), array_map(static fn (mixed $name): string => is_string($name) ? strtolower($name) : '', $named), true);
     }
 
     /**
