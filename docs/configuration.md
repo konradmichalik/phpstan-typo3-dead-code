@@ -5,7 +5,7 @@ parameters:
   typo3DeadCode:
     configurationDirectory: ../../Configuration
     markConstructors: true
-    markEventApi: false
+    markEventApi: true
     markExtbaseModels: true
     markFluidAccess: false
 ```
@@ -26,11 +26,11 @@ Treats every constructor, public `inject*` method and public `initializeObject` 
 
 ## `markEventApi`
 
-Default: `false`
+Default: `true`
 
 Treats the public methods and properties of an event as used wherever it is passed to `EventDispatcherInterface::dispatch()`, because listeners in other packages read them and write public properties that are not readonly. Dispatched through an interface or base class, the implementations and overrides of its members count too.
 
-This also hides getters nobody reads, so it is off by default. Members that only a subclass declares and objects returned by the getters are not covered.
+This also hides getters nobody reads. Set `false` for a site package without listeners in other packages. Members that only a subclass declares and objects returned by the getters are not covered.
 
 ## `markExtbaseModels`
 

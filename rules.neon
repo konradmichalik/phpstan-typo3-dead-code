@@ -14,7 +14,7 @@ parameters:
 	typo3DeadCode:
 		configurationDirectory: null
 		markConstructors: true
-		markEventApi: false
+		markEventApi: true
 		markExtbaseModels: true
 		markFluidAccess: false
 

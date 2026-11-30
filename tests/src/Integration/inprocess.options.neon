@@ -4,6 +4,6 @@ includes:
 parameters:
 	typo3DeadCode:
 		markConstructors: false
-		markEventApi: true
+		markEventApi: false
 		markFluidAccess: true
 		markExtbaseModels: false

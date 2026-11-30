@@ -22,9 +22,6 @@ final class Expectations
     public const PUBLIC_API_IN_PROCESS = 'Unused Fixture\Project\ContextUtility::publicApi';
 
     public const DEAD = [
-        'Property Fixture\Project\ExampleEvent::$items is never read',
-        'Property Fixture\Project\ExampleEvent::$items is never written',
-        'Property Fixture\Project\ExampleEvent::$payload is never read',
         'Property Fixture\Project\FluidRecord::$identifier is never read',
         'Property Fixture\Project\FluidRecord::$tags is never read',
         'Property Fixture\Project\FluidRecord::$word is never read',
@@ -33,7 +30,6 @@ final class Expectations
         'Unused Fixture\Project\AttributedService::notAnEntryPoint',
         'Unused Fixture\Project\BlogController::renderTeaser',
         'Unused Fixture\Project\ClassLevelListener::notHandling',
-        'Unused Fixture\Project\ConcreteNamedEvent::getName',
         'Unused Fixture\Project\ContextUtility::commentedOut',
         'Unused Fixture\Project\ContextUtility::deadUtility',
         'Unused Fixture\Project\CustomWebhookMessage::createFromEvent',
@@ -43,7 +39,6 @@ final class Expectations
         'Unused Fixture\Project\ExampleController::neverCalled',
         'Unused Fixture\Project\ExampleController::notExtbaseAction',
         'Unused Fixture\Project\ExampleController::renderStatic',
-        'Unused Fixture\Project\ExampleEvent::getValue',
         'Unused Fixture\Project\ExampleRepository::injectHidden',
         'Unused Fixture\Project\FluidRecord::getAuthor',
         'Unused Fixture\Project\FluidRecord::getHeader',
@@ -57,14 +52,12 @@ final class Expectations
         'Unused Fixture\Project\FormEvaluation::notAHook',
         'Unused Fixture\Project\HelperArgument::setName',
         'Unused Fixture\Project\HookRegistrar::register',
-        'Unused Fixture\Project\NamedEvent::getName',
         'Unused Fixture\Project\NestedHook::notAHook',
         'Unused Fixture\Project\NotAModel::getTitle',
         'Unused Fixture\Project\NotAModel::setTitle',
         'Unused Fixture\Project\Notification::getTemplate',
         'Unused Fixture\Project\Notification::notASetter',
         'Unused Fixture\Project\NotificationController::helper',
-        'Unused Fixture\Project\NullsafeEvent::getValue',
         'Unused Fixture\Project\Post::getDefaults',
         'Unused Fixture\Project\Post::reset',
         'Unused Fixture\Project\Post::settle',
@@ -77,7 +70,8 @@ final class Expectations
         'Unused Fixture\Project\VariableHook::notAHook',
     ];
 
-    public const EVENT_API = [
+    // Reported only while markEventApi is off.
+    public const DEAD_WITHOUT_EVENT_API = [
         'Property Fixture\Project\ExampleEvent::$items is never read',
         'Property Fixture\Project\ExampleEvent::$items is never written',
         'Property Fixture\Project\ExampleEvent::$payload is never read',
