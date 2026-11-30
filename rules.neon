@@ -36,3 +36,9 @@ services:
 			enabled: %typo3DeadCode.markEventApi%
 		tags:
 			- shipmonk.deadCode.memberUsageProvider
+	-
+		class: KonradMichalik\PhpStanTypo3DeadCode\ActionArgumentProvider
+		arguments:
+			enabled: %typo3DeadCode.markExtbaseModels%
+		tags:
+			- shipmonk.deadCode.memberUsageProvider
