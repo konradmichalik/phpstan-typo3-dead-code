@@ -47,7 +47,7 @@ final class Expectations
     ];
 
     // Reported only while markEventApi is off.
-    public const EVENT_API = [
+    public const DEAD_WITHOUT_EVENT_API = [
         'Property Fixture\Project\ExampleEvent::$items is never read',
         'Property Fixture\Project\ExampleEvent::$items is never written',
         'Property Fixture\Project\ExampleEvent::$payload is never read',
