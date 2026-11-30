@@ -38,7 +38,7 @@ Default: `true`
 
 Treats the members of a class implementing `TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface` as used that Extbase reaches without a PHP call: public methods named `get*`, `is*`, `has*`, `set*`, `add*` and `remove*`, and every non-static property as read and written. The DataMapper writes the properties, the persistence reads them, the property mapper calls the setters and Fluid calls the getters.
 
-This also hides accessors and properties nobody uses, because the name is all that is checked. Set `false` to see them. Action arguments that are no domain objects are not covered.
+This also hides accessors and properties nobody uses, because the name is all that is checked. Set `false` to see them. Action arguments that are no domain objects are not covered, and neither are accessors a model inherits from a parent class that does not implement the interface.
 
 ## `markFluidAccess`
 

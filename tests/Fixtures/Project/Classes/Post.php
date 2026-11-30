@@ -47,6 +47,8 @@ final class Post extends AbstractEntity
 
     public function removeTag(string $tag): void {}
 
+    public static function getDefaults(): void {}
+
     public function reset(): void {}
 
     public function settle(): void {}

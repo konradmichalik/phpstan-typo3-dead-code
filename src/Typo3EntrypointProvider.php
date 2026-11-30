@@ -73,7 +73,7 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
         }
 
         // The DataMapper, the persistence and the property mapper call these accessors, no PHP code does.
-        if ($this->markExtbaseModels && $method->isPublic() && 1 === preg_match('/^(?:get|is|has|set|add|remove)[A-Z]/', $method->getName())
+        if ($this->markExtbaseModels && $method->isPublic() && !$method->isStatic() && 1 === preg_match('/^(?:get|is|has|set|add|remove)[A-Z]/', $method->getName())
             && $this->isDomainObject($method->getDeclaringClass()->getName())
         ) {
             return VirtualUsageData::withNote('Accessor of an Extbase domain object, called by Extbase');

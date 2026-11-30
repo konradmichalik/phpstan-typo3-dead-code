@@ -52,6 +52,7 @@ final class Expectations
         'Unused Fixture\Project\NotAModel::getTitle',
         'Unused Fixture\Project\NotAModel::setTitle',
         'Unused Fixture\Project\NullsafeEvent::getValue',
+        'Unused Fixture\Project\Post::getDefaults',
         'Unused Fixture\Project\Post::reset',
         'Unused Fixture\Project\Post::settle',
         'Unused Fixture\Project\ServiceListener::notListening',
