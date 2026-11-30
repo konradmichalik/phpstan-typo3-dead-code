@@ -14,9 +14,9 @@ declare(strict_types=1);
 namespace KonradMichalik\PhpStanTypo3DeadCode;
 
 /**
- * Reads `userFunc = Vendor\Class->method` assignments from TypoScript files, comments excluded.
+ * Reads the `Vendor\Class->method` and `Vendor\Class::method` references of a TypoScript, TSconfig, FlexForm or text file.
  */
-final class TypoScriptUserFuncReader
+final class TextFileReader
 {
     /**
      * @return list<array{string, string}> pairs of class name and method name
@@ -28,8 +28,11 @@ final class TypoScriptUserFuncReader
             return [];
         }
 
-        $code = preg_replace(['~/\*.*?\*/~s', '~^\s*(?:#|//).*$~m'], '', $code) ?? '';
-        preg_match_all('/userFunc\s*=\s*\\\\?([\w\\\\]+)->(\w+)/', $code, $matches, \PREG_SET_ORDER);
+        // A comment must not count, and XML writes the `>` of `->` as an entity.
+        $code = 'xml' === pathinfo($file, \PATHINFO_EXTENSION)
+            ? html_entity_decode(preg_replace('~<!--.*?-->~s', '', $code) ?? '', \ENT_QUOTES | \ENT_XML1)
+            : preg_replace(['~/\*.*?\*/~s', '~^\s*(?:#|//).*$~m'], '', $code) ?? '';
+        preg_match_all('/(?<![\w$])\\\\?([A-Za-z_][\w\\\\]*)(?:->|::)(\w+)/', $code, $matches, \PREG_SET_ORDER);
 
         return array_map(static fn (array $match): array => [$match[1], $match[2]], $matches);
     }

@@ -24,12 +24,19 @@ use SplFileInfo;
 
 use function dirname;
 use function in_array;
+use function is_string;
 
 /**
  * Marks methods as used that TYPO3 calls from configuration instead of PHP code.
  */
 final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 {
+    private const EVENT_LISTENER = 'TYPO3\CMS\Core\Attribute\AsEventListener';
+
+    private const ALLOWED_CALLABLE = 'TYPO3\CMS\Core\Attribute\AsAllowedCallable';
+
+    private const WEBHOOK_MESSAGE = 'TYPO3\CMS\Core\Attribute\WebhookMessage';
+
     private const ACTION_CONTROLLER = 'TYPO3\CMS\Extbase\Mvc\Controller\ActionController';
 
     private const DOMAIN_OBJECT_INTERFACE = 'TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface';
@@ -101,6 +108,10 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
             return VirtualUsageData::withNote('Accessor of an Extbase domain object, called by Extbase');
         }
 
+        if ($this->isAttributeTarget($method)) {
+            return VirtualUsageData::withNote('Called by TYPO3 through a PHP attribute');
+        }
+
         // Fluid resolves {record.title} through getTitle(), isTitle() or hasTitle(), matching the name case-insensitively.
         if ($this->markFluidAccess && $method->isPublic() && 1 === preg_match('/^(?:get|is|has)(.+)$/i', $method->getName(), $match)
             && isset($this->fluidGetterNames()[strtolower($match[1])])
@@ -134,6 +145,27 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
     private function isModelProperty(ReflectionProperty $property): bool
     {
         return $this->markExtbaseModels && !$property->isStatic() && $this->extends($property->getDeclaringClass()->getName(), self::DOMAIN_OBJECT_INTERFACE);
+    }
+
+    // Attributes are read by name and arguments only, so this works while the attribute class is not loadable.
+    private function isAttributeTarget(ReflectionMethod $method): bool
+    {
+        if ([] !== $method->getAttributes(self::EVENT_LISTENER) || [] !== $method->getAttributes(self::ALLOWED_CALLABLE)) {
+            return true;
+        }
+
+        $class = $method->getDeclaringClass();
+        // A webhook message names its factory with `method`, `createFromEvent` is the default.
+        foreach ([self::EVENT_LISTENER => null, self::WEBHOOK_MESSAGE => 'createFromEvent'] as $attribute => $default) {
+            foreach ($class->getAttributes($attribute) as $instance) {
+                $name = $instance->getArguments()['method'] ?? $default;
+                if (is_string($name) && 0 === strcasecmp($name, $method->getName())) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -177,14 +209,14 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
         }
 
         $php = new PhpConfigurationReader();
-        $typoScript = new TypoScriptUserFuncReader();
+        $text = new TextFileReader();
         $services = new ServicesYamlReader();
 
         $entrypoints = [];
         foreach ($this->files() as $file) {
             $targets = match (true) {
-                str_ends_with($file, '.typoscript') => $typoScript->read($file),
                 str_ends_with($file, '.yaml') => $services->read($file),
+                in_array(pathinfo($file, \PATHINFO_EXTENSION), ['typoscript', 'tsconfig', 'xml', 'txt'], true) => $text->read($file),
                 default => $php->read($file),
             };
             foreach ($targets as [$class, $method]) {
@@ -230,14 +262,14 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
     {
         $files = [];
         foreach ($this->configurationDirectories() as $directory) {
-            foreach (['ext_localconf.php', 'ext_tables.php'] as $name) {
+            foreach (['ext_localconf.php', 'ext_tables.php', 'ext_typoscript_setup.typoscript', 'ext_typoscript_constants.typoscript', 'ext_conf_template.txt'] as $name) {
                 $path = dirname($directory).'/'.$name;
                 if (is_file($path)) {
                     $files[] = $path;
                 }
             }
 
-            $files = [...$files, ...$this->filesIn($directory, ['php', 'typoscript', 'yaml'])];
+            $files = [...$files, ...$this->filesIn($directory, ['php', 'typoscript', 'tsconfig', 'xml', 'txt', 'yaml'])];
         }
 
         return $files;

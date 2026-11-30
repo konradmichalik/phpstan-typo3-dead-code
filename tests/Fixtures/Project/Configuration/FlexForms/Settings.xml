@@ -1,0 +1,16 @@
+<T3DataStructure>
+    <sheets>
+        <sDEF>
+            <ROOT>
+                <el>
+                    <settings.layout>
+                        <config>
+                            <itemsProcFunc>Fixture\Project\ScannedUtility-&gt;fromFlexForm</itemsProcFunc>
+                            <!-- <itemsProcFunc>Fixture\Project\ScannedUtility->commentedOutXml</itemsProcFunc> -->
+                        </config>
+                    </settings.layout>
+                </el>
+            </ROOT>
+        </sDEF>
+    </sheets>
+</T3DataStructure>

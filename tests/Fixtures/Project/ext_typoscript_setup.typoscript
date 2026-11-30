@@ -1,0 +1,1 @@
+lib.fromRoot.userFunc = Fixture\Project\ScannedUtility->fromSetup

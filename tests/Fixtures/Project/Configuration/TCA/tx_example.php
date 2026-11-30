@@ -19,6 +19,7 @@ return [
             'config' => [
                 'itemsProcFunc' => ContextUtility::class.'->itemsProc',
                 'userFunc' => 'Fixture\Project\ContextUtility->byTcaString',
+                'displayCond' => 'USER:Fixture\Project\ScannedUtility->matches:argument',
             ],
         ],
     ],
