@@ -26,5 +26,7 @@ final class BlogController extends AbstractBlogController
 
     public function listAction(): void {}
 
+    public function initializeView(): void {}
+
     public function renderTeaser(): void {}
 }

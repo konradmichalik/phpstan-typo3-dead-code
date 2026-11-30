@@ -49,8 +49,32 @@ final class PhpConfigurationReaderTest extends TestCase
         self::assertContains(['Fixture\Project\DataHandlerHook', 'processDatamap_afterDatabaseOperations'], $targets);
         self::assertContains(['Fixture\Project\DataHandlerHook', 'processCmdmap_postProcess'], $targets);
         self::assertNotContains(['Fixture\Project\DataHandlerHook', 'notAHook'], $targets);
-        // ContextUtility is registered under a non-hook key and under another hook path.
-        self::assertNotContains('Fixture\Project\ContextUtility', array_column($targets, 0));
+        // The method list is flat, so a class under any SC_OPTIONS path gets all of it, but only the hook names.
+        self::assertContains(['Fixture\Project\ContextUtility', 'moveRecord'], $targets);
+        self::assertNotContains(['Fixture\Project\ContextUtility', 'getColor'], $targets);
+    }
+
+    public function testReadsTheKeyClassWhenTheValueLooksLikeAClassName(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'dead-code');
+        self::assertNotFalse($file);
+        file_put_contents($file, "<?php \$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['tce']['formevals'][\\Fixture\\Project\\FormEvaluation::class] = 'enabled';");
+
+        try {
+            self::assertContains(['Fixture\Project\FormEvaluation', 'evaluateFieldValue'], (new PhpConfigurationReader())->read($file));
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function testReadsHookClassesRegisteredAsArrayKey(): void
+    {
+        $targets = (new PhpConfigurationReader())->read(__DIR__.'/../Fixtures/Project/ext_localconf.php');
+
+        self::assertContains(['Fixture\Project\FormEvaluation', 'evaluateFieldValue'], $targets);
+        self::assertContains(['Fixture\Project\FormEvaluation', 'returnFieldJS'], $targets);
+        self::assertContains(['Fixture\Project\StringKeyEvaluation', 'evaluateFieldValue'], $targets);
+        self::assertNotContains(['Fixture\Project\FormEvaluation', 'notAHook'], $targets);
     }
 
     public function testSkipsFilesThatCannotBeParsed(): void

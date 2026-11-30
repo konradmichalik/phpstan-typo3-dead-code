@@ -18,7 +18,7 @@ TYPO3 entry points for [`shipmonk/dead-code-detector`](https://github.com/shipmo
 
 ## ✨ Features
 
-- [**Configuration entry points**](docs/entry-points.md): route targets, TCA callbacks, TypoScript, TSconfig and FlexForm callbacks, `Services.yaml` listener methods and factories, and DataHandler hooks count as used
+- [**Configuration entry points**](docs/entry-points.md): route targets, TCA callbacks, TypoScript, TSconfig and FlexForm callbacks, `Services.yaml` listener methods and factories, and hooks registered below `SC_OPTIONS` count as used
 - [**Container and Extbase conventions**](docs/entry-points.md): Extbase actions are not reported, and by default neither are constructors, `inject*` methods and `initializeObject`
 - [**Optional event and Fluid support**](docs/configuration.md): keep the public API of dispatched events and the members read in Fluid templates
 - **Fully qualified matching**: class names are resolved, so two classes with the same short name do not cover each other
