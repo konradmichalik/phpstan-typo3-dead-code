@@ -8,7 +8,9 @@
 | `ext_localconf.php`, `ext_tables.php` | The same targets as in `Configuration/**/*.php`, such as `'clearCachePostProc'][] = Foo::class . '->bar'`, and DataHandler hook classes registered as `processDatamapClass`, `processCmdmapClass`, `moveRecordClass` or `checkModifyAccessList`, whose hook methods such as `processDatamap_afterDatabaseOperations` count as used |
 | Any class | `__construct`, because the container instantiates it |
 | Any class | Public `inject*` methods and a public `initializeObject`, which the container calls on autowired services. Both rows follow [`markConstructors`](configuration.md#markconstructors) |
-| Extbase controllers | Every `*Action` method, `initialize*Action` included, of a class extending `ActionController` |
+| Extbase controllers | Every `*Action` method, `initialize*Action` included, and `initializeView` of a class extending `ActionController` |
+| ViewHelpers | `renderStatic` of a class implementing `ViewHelperInterface`, which Fluid 4 calls as a fallback and Fluid 5 no longer does |
+| Any class | A public `setContentObjectRenderer`, which `ContentObjectRenderer::callUserFunction()` calls on a userFunc class. The name alone decides, so it also keeps the method on a class that is no userFunc target |
 | Extbase domain objects | Public `get*`, `is*`, `has*`, `set*`, `add*` and `remove*` methods and non-static properties of a class implementing `DomainObjectInterface`, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | Extbase action arguments | Public `set*` methods of the parameter types of every `*Action` method, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | Dispatched events | Public methods and properties, with [`markEventApi`](configuration.md#markeventapi) |
