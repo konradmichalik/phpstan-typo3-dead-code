@@ -30,6 +30,10 @@ use function in_array;
  */
 final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 {
+    private const ACTION_CONTROLLER = 'TYPO3\CMS\Extbase\Mvc\Controller\ActionController';
+
+    private const VIEW_HELPER_INTERFACE = 'TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperInterface';
+
     /** @var array<string, true>|null "declaringclass::method", lowercase */
     private ?array $entrypoints = null;
 
@@ -63,8 +67,21 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
         }
 
         // Extbase resolves the action method from the request, so neither the call nor the action name is in PHP code.
-        if (str_ends_with($method->getName(), 'Action') && $this->isExtbaseController($method->getDeclaringClass()->getName())) {
-            return VirtualUsageData::withNote('Extbase action, dispatched by the ActionController');
+        // initializeView() is declared by no interface, the ActionController finds it with method_exists().
+        if ((str_ends_with($method->getName(), 'Action') || 'initializeView' === $method->getName())
+            && $this->extends($method->getDeclaringClass()->getName(), self::ACTION_CONTROLLER)
+        ) {
+            return VirtualUsageData::withNote('Extbase action or initializeView(), called by the ActionController');
+        }
+
+        // Fluid 4 falls back to renderStatic() with method_exists(), no interface declares it.
+        if ('renderStatic' === $method->getName() && $this->extends($method->getDeclaringClass()->getName(), self::VIEW_HELPER_INTERFACE)) {
+            return VirtualUsageData::withNote('Called by the Fluid ViewHelper');
+        }
+
+        // ContentObjectRenderer::callUserFunction() hands itself over with method_exists(), on any userFunc class.
+        if ($method->isPublic() && 'setContentObjectRenderer' === $method->getName()) {
+            return VirtualUsageData::withNote('Called by ContentObjectRenderer::callUserFunction()');
         }
 
         if (isset($this->entrypoints()[self::key($method->getDeclaringClass()->getName(), $method->getName())])) {
@@ -156,13 +173,11 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
     }
 
     // Static reflection, because runtime autoloading fails when Extbase is only known through scanDirectories.
-    private function isExtbaseController(string $class): bool
+    private function extends(string $class, string $ancestor): bool
     {
-        $controller = 'TYPO3\CMS\Extbase\Mvc\Controller\ActionController';
-
-        return $this->reflectionProvider->hasClass($controller)
+        return $this->reflectionProvider->hasClass($ancestor)
             && $this->reflectionProvider->hasClass($class)
-            && $this->reflectionProvider->getClass($class)->isSubclassOfClass($this->reflectionProvider->getClass($controller));
+            && $this->reflectionProvider->getClass($class)->isSubclassOfClass($this->reflectionProvider->getClass($ancestor));
     }
 
     // A route may name a child class while the method lives in its parent or a trait.
