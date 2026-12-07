@@ -14,7 +14,7 @@ parameters:
 
 Default: none
 
-Directory scanned for PHP, TypoScript, TSconfig, FlexForm (`*.xml`), text and YAML files. `ext_localconf.php`, `ext_tables.php`, `ext_typoscript_setup.typoscript`, `ext_typoscript_constants.typoscript` and `ext_conf_template.txt` next to it are read as well. A relative path is resolved from the directory of the `.neon` file that sets it.
+Directory scanned for PHP, TypoScript, TSconfig, FlexForm (`*.xml`), text and YAML files. `ext_localconf.php`, `ext_tables.php`, `ext_typoscript_setup.typoscript`, `ext_typoscript_constants.typoscript` and `ext_conf_template.txt` next to it are read as well. `vendor`, `node_modules` and `.git` below it are skipped. A relative path is resolved from the directory of the `.neon` file that sets it.
 
 ```yaml
 parameters:
@@ -81,7 +81,7 @@ public function saveAction(OrderDemand $demand): void {} // OrderDemand::setStat
 
 Default: `false`
 
-Reads every `*.html` and `*.txt` under `Resources/Private/` next to the configuration directory and treats a public property `$foo` and public methods `getFoo()`, `isFoo()` and `hasFoo()` as used when a variable path such as `{record.foo}` names `foo`. Quoted strings such as translation keys do not count.
+Reads every `*.html` and `*.txt` under `Resources/Private/` next to the configuration directory and treats a public property `$foo` and public methods `getFoo()`, `isFoo()` and `hasFoo()` as used when a variable path such as `{record.foo}` names `foo`. Quoted strings such as translation keys do not count. `vendor`, `node_modules` and `.git` below `Resources/Private/` are skipped, so a frontend build kept there is not read.
 
 The match is by name only, because the template does not say which class `record` is. A generic name such as `value` or `date` therefore also hides that member on unrelated classes, so it is off by default.
 

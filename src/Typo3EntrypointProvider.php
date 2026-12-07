@@ -45,7 +45,9 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 
     private const VIEW_HELPER_INTERFACE = 'TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperInterface';
 
-    private const SKIPPED_DIRECTORIES = ['vendor', 'node_modules', '.git', 'Tests', 'Resources'];
+    private const DEPENDENCY_DIRECTORIES = ['vendor', 'node_modules', '.git'];
+
+    private const SKIPPED_DIRECTORIES = [...self::DEPENDENCY_DIRECTORIES, 'Tests', 'Resources'];
 
     /** @var list<string>|null */
     private ?array $discoveredDirectories = null;
@@ -295,7 +297,10 @@ final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
         }
 
         $files = [];
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
+        $iterator = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
+            new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+            static fn (SplFileInfo $file): bool => !$file->isDir() || !in_array($file->getFilename(), self::DEPENDENCY_DIRECTORIES, true),
+        ));
         foreach ($iterator as $file) {
             if ($file instanceof SplFileInfo && in_array($file->getExtension(), $extensions, true)) {
                 $files[] = $file->getPathname();
