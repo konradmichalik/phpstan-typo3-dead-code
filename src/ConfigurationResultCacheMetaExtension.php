@@ -24,11 +24,11 @@ use function sort;
  * Collected usages are cached per analysed PHP file, so a changed configuration file or template must invalidate them.
  * Declared as a meta extension, because the file tracking that replaces it needs PHPStan 2.3 and this package supports 2.1.
  */
-final class ConfigurationResultCacheMetaExtension implements ResultCacheMetaExtension
+final readonly class ConfigurationResultCacheMetaExtension implements ResultCacheMetaExtension
 {
     public function __construct(
-        private readonly ConfigurationFiles $configurationFiles,
-        private readonly bool $markFluidAccess,
+        private ConfigurationFiles $configurationFiles,
+        private bool $markFluidAccess,
     ) {}
 
     public function getKey(): string
