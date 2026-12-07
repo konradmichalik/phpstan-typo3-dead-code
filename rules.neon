@@ -20,11 +20,20 @@ parameters:
 
 services:
 	-
-		class: KonradMichalik\PhpStanTypo3DeadCode\Typo3EntrypointProvider
+		class: KonradMichalik\PhpStanTypo3DeadCode\ConfigurationFiles
 		arguments:
 			analysedPaths: %analysedPaths%
 			currentWorkingDirectory: %currentWorkingDirectory%
 			configurationDirectory: %typo3DeadCode.configurationDirectory%
+	-
+		class: KonradMichalik\PhpStanTypo3DeadCode\ConfigurationResultCacheMetaExtension
+		arguments:
+			markFluidAccess: %typo3DeadCode.markFluidAccess%
+		tags:
+			- phpstan.resultCacheMetaExtension
+	-
+		class: KonradMichalik\PhpStanTypo3DeadCode\Typo3EntrypointProvider
+		arguments:
 			markConstructors: %typo3DeadCode.markConstructors%
 			markFluidAccess: %typo3DeadCode.markFluidAccess%
 			markExtbaseModels: %typo3DeadCode.markExtbaseModels%

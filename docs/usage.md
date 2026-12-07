@@ -53,8 +53,4 @@ With both in place the result matched a run from the project root on four extens
 
 ## Result cache
 
-PHPStan's result cache does not know that the result depends on configuration, `Services.yaml`, TypoScript and Fluid templates. After a change to one of them alone, the next run can still report the old state. Clear the cache first:
-
-```bash
-vendor/bin/phpstan clear-result-cache
-```
+The result depends on the configuration directory (PHP, TypoScript, TSconfig, FlexForm, text and YAML files such as `Services.yaml`), the `ext_*` files next to it and, with [`markFluidAccess`](configuration.md#markfluidaccess), the Fluid templates. The extension adds them to the key of PHPStan's result cache, so a change to one of them alone is picked up by the next run. Nothing has to be cleared.

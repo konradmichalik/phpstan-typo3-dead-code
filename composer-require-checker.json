@@ -1,5 +1,6 @@
 {
 	"symbol-whitelist": [
+		"PHPStan\\Analyser\\ResultCache\\ResultCacheMetaExtension",
 		"PHPStan\\Analyser\\Scope",
 		"PHPStan\\Node\\InClassMethodNode",
 		"PHPStan\\Reflection\\ReflectionProvider",
