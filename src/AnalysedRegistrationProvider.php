@@ -47,6 +47,10 @@ final readonly class AnalysedRegistrationProvider implements MemberUsageProvider
             $targets = [...$targets, ...TargetCollector::hookTargets($this->classNamesIn($node->expr, $scope))];
         }
 
+        if ([] === $targets) {
+            return [];
+        }
+
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('Registered in PHP code for TYPO3 to call'));
         $usages = [];
         foreach ($targets as [$class, $method]) {
