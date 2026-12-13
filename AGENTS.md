@@ -45,7 +45,7 @@ composer test:coverage   # XDEBUG_MODE=coverage phpunit, reports to .build/cover
 - `DeadCodeDetectorTest` runs `vendor/bin/phpstan` on the command line for what the test container cannot reproduce: locating the configuration directory, and Extbase known only through `scanDirectories`
 - A new fixture member changes the sorted messages in `Expectations`
 
-Locally, coverage needs Xdebug. CI runs the tests through the shared reusable workflow `tests-php.yml` on PHP 8.2, 8.3, 8.4, 8.5 and 8.6 with highest and lowest dependencies, lint plus static analysis through the shared `cgl.yml`, and the documentation check (repo-docs `check-docs` and markdownlint) through the shared `docs.yml`. All three are thin wrappers, there is no inline CI logic here.
+Locally, coverage needs Xdebug. CI runs the tests through the shared reusable workflow `tests-php.yml` on PHP 8.2, 8.3, 8.4, 8.5 and 8.6 with highest and lowest dependencies, lint plus static analysis through the shared `cgl.yml`, and the documentation check (repo-docs `check-docs` and markdownlint) through the shared `docs.yml`. The workflows are thin wrappers, there is no inline CI logic here.
 
 ## Code style and static analysis
 

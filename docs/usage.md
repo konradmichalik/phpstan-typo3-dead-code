@@ -30,7 +30,7 @@ With [`phpstan/extension-installer`](https://github.com/phpstan/extension-instal
     vendor/bin/phpstan analyse
     ```
 
-Methods called from `ext_localconf.php` and `Configuration/` now count as used. They only count when those paths are analysed.
+Route targets and callbacks from the [configuration directory](configuration.md#configurationdirectory) now count as used. Real PHP calls in `ext_localconf.php` only count when the file is analysed.
 
 ## Run PHPStan from a subdirectory
 

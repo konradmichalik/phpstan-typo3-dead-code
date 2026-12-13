@@ -10,16 +10,6 @@ Every option is set below `parameters.typo3DeadCode` in `phpstan.neon`. None is 
 | [`markExtbaseModels`](#markextbasemodels) | bool | `true` | Getters and properties of Extbase models, setters of action arguments count as used |
 | [`markFluidAccess`](#markfluidaccess) | bool | `false` | Members named in Fluid variable paths count as used |
 
-```yaml
-parameters:
-  typo3DeadCode:
-    configurationDirectory: ../../Configuration
-    markConstructors: true
-    markEventApi: true
-    markExtbaseModels: true
-    markFluidAccess: false
-```
-
 ## `configurationDirectory`
 
 ```yaml
@@ -32,11 +22,12 @@ The route targets and callbacks of `packages/shop` now count as used, wherever P
 
 The directory is scanned for PHP, TypoScript, TSconfig, FlexForm (`*.xml`), text and YAML files. `ext_localconf.php`, `ext_tables.php`, `ext_typoscript_setup.typoscript`, `ext_typoscript_constants.typoscript` and `ext_conf_template.txt` next to it are read as well. `vendor`, `node_modules` and `.git` below it are skipped.
 
-Without the option, the directory is detected:
+Without the option, every analysed directory is checked, and the results are combined:
 
-1. An analysed path named `Configuration` is used.
-1. For every other analysed directory, such as `packages/`, each `Configuration` directory below it counts whose parent holds an extension: an `ext_emconf.php`, or a `composer.json` of type `typo3-cms-extension`. `vendor`, `node_modules`, `.git`, `Tests` and `Resources` are skipped, and a symlinked extension is followed.
-1. If none is found, `Configuration/` in the working directory is used.
+- An analysed directory named `Configuration` is used.
+- Below any other analysed directory, such as `packages/`, each `Configuration` directory counts whose parent holds an extension: an `ext_emconf.php`, or a `composer.json` of type `typo3-cms-extension`. `vendor`, `node_modules`, `.git`, `Tests` and `Resources` are skipped, and a symlinked extension is followed.
+
+If no directory is found this way, `Configuration/` in the working directory is used.
 
 ## `markConstructors`
 
@@ -87,7 +78,7 @@ parameters:
 
 With `true` (the default), the members of a class implementing `TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface` that Extbase reaches without a PHP call count as used: public methods named `get*`, `is*` and `has*`, and every non-static property as read and written. The DataMapper writes the properties directly and the persistence reads them.
 
-Setters, `add*` and `remove*` are not marked for the model itself, because the DataMapper never calls them. Only the property mapper does, for the classes an Extbase action takes as arguments. So a setter is marked on those classes only, which covers plain DTOs: `set*` methods of the parameter types of every `*Action` method of an `ActionController`.
+Setters, `add*` and `remove*` are not marked for the model itself, because the DataMapper never calls them. Only the property mapper does, for the classes an Extbase action takes as arguments. So a setter is marked on those classes only, which covers plain DTOs: `set*` methods of the parameter types of every public `*Action` method of an `ActionController`.
 
 ```php
 public function saveAction(OrderDemand $demand): void {} // OrderDemand::setStatus() counts as used

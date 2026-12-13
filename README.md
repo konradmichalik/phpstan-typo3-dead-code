@@ -29,7 +29,7 @@ TYPO3 entry points for [`shipmonk/dead-code-detector`](https://github.com/shipmo
 
 - PHP 8.2, 8.3, 8.4, 8.5 or 8.6
 - PHPStan 2.1.41 or newer
-- [`shipmonk/dead-code-detector`](https://github.com/shipmonk-rnd/dead-code-detector) 1.4 (installed automatically as a dependency)
+- [`shipmonk/dead-code-detector`](https://github.com/shipmonk-rnd/dead-code-detector) 1.4 or newer (installed automatically as a dependency)
 - `typo3/class-alias-loader` 1.2.1 or newer, if installed. Older versions hide `vendor/` from the detector, which then reports every override of a TYPO3 method as unused
 
 ### Composer
