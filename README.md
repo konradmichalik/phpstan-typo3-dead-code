@@ -20,8 +20,8 @@ TYPO3 entry points for [`shipmonk/dead-code-detector`](https://github.com/shipmo
 
 - [**Configuration entry points**](docs/reference.md#entry-points): route targets, TCA callbacks, TypoScript, TSconfig and FlexForm callbacks, `Services.yaml` listener methods and factories, and hooks registered below `SC_OPTIONS` count as used
 - [**Container and Extbase conventions**](docs/reference.md#entry-points): Extbase actions are not reported, and by default neither are constructors, `inject*` methods and `initializeObject`
-- [**Event and Fluid support**](docs/configuration.md): keep the public API of dispatched events (on by default) and the members read in Fluid templates (opt-in)
-- **Fully qualified matching**: class names are resolved, so two classes with the same short name do not cover each other
+- [**Event and Fluid support**](docs/configuration.md#markeventapi): keep the public API of dispatched events (on by default) and the members read in Fluid templates (opt-in)
+- [**Fully qualified matching**](docs/background.md#how-entry-points-are-found): class names are resolved, so two classes with the same short name do not cover each other
 
 ## 🔥 Installation
 
@@ -68,12 +68,12 @@ See [Usage](docs/usage.md) for the manual setup and for running PHPStan from a s
 
 ## 📚 Documentation
 
-| Topic | What's inside |
-|-------|---------------|
-| [Usage](docs/usage.md) | Extension installer, manual setup, PHPStan started from a subdirectory, result cache |
-| [Reference](docs/reference.md) | Everything the provider marks as used |
+| Chapter | What's inside |
+| --- | --- |
+| [Usage](docs/usage.md) | Loading the provider with the extension installer or by hand, running PHPStan from a subdirectory |
+| [Configuration](docs/configuration.md) | All options below `typo3DeadCode` with type, default and example |
+| [Reference](docs/reference.md) | Every entry point the provider marks as used |
 | [Background](docs/background.md) | How entry points are found, the result cache, and what is not covered |
-| [Configuration](docs/configuration.md) | Every option with its default and effect |
 
 ## 🧑‍💻 Contributing
 
