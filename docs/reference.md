@@ -1,6 +1,10 @@
 # Reference
 
+What the provider marks as used, so the dead code detector does not report it.
+
 ## Entry points
+
+The first four rows are read from the configuration directory and the `ext_*` files next to it, see [`configurationDirectory`](configuration.md#configurationdirectory). The other rows are recognised in the analysed PHP code.
 
 | Source | Marked as used |
 |--------|----------------|
@@ -23,3 +27,5 @@
 // Configuration/Backend/AjaxRoutes.php
 'target' => FacetsModalController::class . '::configuration', // FacetsModalController::configuration counts as used
 ```
+
+How the targets are matched, and what no row covers: [Background](background.md).

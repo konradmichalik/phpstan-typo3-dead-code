@@ -1,8 +1,10 @@
 # Background
 
+How the provider finds entry points, how it works with PHPStan's result cache, and what it does not cover.
+
 ## How entry points are found
 
-The same targets are also read from the analysed PHP code, such as a hook registered in a class that `ext_localconf.php` calls, or a hook list held in a variable and merged with `$GLOBALS`. These count even when the registering code is never called from an analysed place, because it may run from a file that is not analysed.
+The targets from the [entry point table](reference.md#entry-points) are also read from the analysed PHP code, such as a hook registered in a class that `ext_localconf.php` calls, or a hook list held in a variable and merged with `$GLOBALS`. These count even when the registering code is never called from an analysed place, because it may run from a file that is not analysed.
 
 Class names are resolved to fully qualified names, so two classes with the same short name do not cover each other. A route that names a child class also covers a method declared in its parent class or in a trait. A PHP file that cannot be parsed is skipped.
 
@@ -12,14 +14,16 @@ The result depends on the configuration directory (PHP, TypoScript, TSconfig, Fl
 
 ## Known limitations
 
-- Fluid templates, unless `markFluidAccess` is on, `calls` and `configurator` in `Services.yaml`, `Services.php` and hook methods that are not in the fixed list of names. Methods that are only reachable from there are still reported.
-- Properties of value objects that Fluid templates or JSON serialisation read. Set `shipmonkDeadCode.detect.deadProperties.neverRead` to `false` if that produces noise.
-- Overrides of TYPO3 base classes and interfaces, such as ViewHelpers, toolbar items and event listeners. The detector's own vendor provider already handles them.
+The provider does not cover:
+
+- Fluid templates, unless `markFluidAccess` is on, `calls` and `configurator` in `Services.yaml`, `Services.php`, and hook methods that are not in the fixed list of names. Methods that are only reachable from there are still reported
+- Properties of value objects that Fluid templates or JSON serialisation read. Set `shipmonkDeadCode.detect.deadProperties.neverRead` to `false` if that produces noise
+- Overrides of TYPO3 base classes and interfaces, such as ViewHelpers, toolbar items and event listeners. The detector's own vendor provider already handles them
 - Public API for other packages. Mark it with `@api` in the PHPDoc, the detector honours that out of the box:
 
 ```php
 /**
  * @api
  */
-public function configByContext(): void {}
+public function configurationByContext(): void {}
 ```
