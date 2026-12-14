@@ -20,7 +20,7 @@ TYPO3 entry points for [`shipmonk/dead-code-detector`](https://github.com/shipmo
 
 - [**Configuration entry points**](docs/reference.md#entry-points): route targets, TCA callbacks, TypoScript, TSconfig and FlexForm callbacks, `Services.yaml` listener methods and factories, and hooks registered below `SC_OPTIONS` count as used
 - [**Container and Extbase conventions**](docs/reference.md#entry-points): Extbase actions are not reported, and by default neither are constructors, `inject*` methods and `initializeObject`
-- [**Event and Fluid support**](docs/configuration.md#markeventapi): keep the public API of dispatched events (on by default) and the members read in Fluid templates (opt-in)
+- [**Event and Fluid support**](docs/configuration.md#markeventapi): keep the public API of dispatched events (on by default) and, with [`markFluidAccess`](docs/configuration.md#markfluidaccess), the members read in Fluid templates (opt-in)
 - [**Fully qualified matching**](docs/background.md#how-entry-points-are-found): class names are resolved, so two classes with the same short name do not cover each other
 
 ## 🔥 Installation
@@ -29,7 +29,7 @@ TYPO3 entry points for [`shipmonk/dead-code-detector`](https://github.com/shipmo
 
 - PHP 8.2, 8.3, 8.4, 8.5 or 8.6
 - PHPStan 2.1.41 or newer
-- [`shipmonk/dead-code-detector`](https://github.com/shipmonk-rnd/dead-code-detector) 1.4 or newer (installed automatically as a dependency)
+- [`shipmonk/dead-code-detector`](https://github.com/shipmonk-rnd/dead-code-detector) `^1.4`, so 1.4 or newer below 2.0 (installed automatically as a dependency)
 - `typo3/class-alias-loader` 1.2.1 or newer, if installed. Older versions hide `vendor/` from the detector, which then reports every override of a TYPO3 method as unused
 
 ### Composer
