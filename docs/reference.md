@@ -1,4 +1,10 @@
-# Entry points
+# Reference
+
+What the provider marks as used, so the dead code detector does not report it.
+
+## Entry points
+
+Rows whose source is a file are read from the configuration directory and the files next to it, see [`configurationDirectory`](configuration.md#configurationdirectory); Fluid templates come from `Resources/Private/` next to it. The other rows are recognised in the analysed PHP code.
 
 | Source | Marked as used |
 |--------|----------------|
@@ -12,30 +18,15 @@
 | ViewHelpers | `renderStatic` of a class implementing `ViewHelperInterface`, which Fluid 4 calls as a fallback and Fluid 5 no longer does |
 | Any class | A public `setContentObjectRenderer`, which `ContentObjectRenderer::callUserFunction()` calls on a userFunc class. The name alone decides, so it also keeps the method on a class that is no userFunc target |
 | Extbase domain objects | Public `get*`, `is*` and `has*` methods and non-static properties of a class implementing `DomainObjectInterface`, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
-| Extbase action arguments | Public `set*` methods of the parameter types of every `*Action` method, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
+| Extbase action arguments | Public `set*` methods of the parameter types of every public `*Action` method, with [`markExtbaseModels`](configuration.md#markextbasemodels) |
 | TYPO3 attributes | A method with `#[AsEventListener]` or `#[AsAllowedCallable]`, the method named by `method` in a class-level `#[AsEventListener]`, and the factory of a `#[WebhookMessage]` class: `createFromEvent`, or the name given by `method`. Only the named `method` argument is read, and a method inherited from a parent class is not covered |
 | Dispatched events | Public methods and properties, unless [`markEventApi`](configuration.md#markeventapi) is off or the event or member is tagged `@internal` |
 | Fluid templates | Getters and public properties named in variable paths, with [`markFluidAccess`](configuration.md#markfluidaccess) |
+| Analysed PHP code | The same route targets, callbacks and `SC_OPTIONS` registrations as in the configuration files, also in hook lists held in variables, see [Background](background.md#how-entry-points-are-found) |
 
 ```php
 // Configuration/Backend/AjaxRoutes.php
 'target' => FacetsModalController::class . '::configuration', // FacetsModalController::configuration counts as used
 ```
 
-The same targets are also read from the analysed PHP code, such as a hook registered in a class that `ext_localconf.php` calls, or a hook list held in a variable and merged with `$GLOBALS`. These count even when the registering code is never called from an analysed place, because it may run from a file that is not analysed.
-
-Class names are resolved to fully qualified names, so two classes with the same short name do not cover each other. A route that names a child class also covers a method declared in its parent class or in a trait. A PHP file that cannot be parsed is skipped.
-
-## Not covered
-
-- Fluid templates, unless `markFluidAccess` is on, `calls` and `configurator` in `Services.yaml`, `Services.php` and hook methods that are not in the fixed list of names. Methods that are only reachable from there are still reported.
-- Properties of value objects that Fluid templates or JSON serialisation read. Set `shipmonkDeadCode.detect.deadProperties.neverRead` to `false` if that produces noise.
-- Overrides of TYPO3 base classes and interfaces, such as ViewHelpers, toolbar items and event listeners. The detector's own vendor provider already handles them.
-- Public API for other packages. Mark it with `@api` in the PHPDoc, the detector honours that out of the box:
-
-```php
-/**
- * @api
- */
-public function configByContext(): void {}
-```
+How the targets are matched, and what no row covers: [Background](background.md).

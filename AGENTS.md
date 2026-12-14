@@ -22,7 +22,7 @@ A PHPStan extension for [`shipmonk/dead-code-detector`](https://github.com/shipm
 - `tests/src/`: PHPUnit tests mirroring `src/` (namespace `KonradMichalik\PhpStanTypo3DeadCode\Tests\`), integration tests in `tests/src/Integration/`
 - `tests/Fixtures/Project/`: a small TYPO3-like project the integration tests analyse, in the `autoload-dev` classmap
 - `tests/Stubs/`: TYPO3 and PSR stubs, deliberately outside the autoloader
-- `docs/`: `usage.md`, `entry-points.md` and `configuration.md`
+- `docs/`: user documentation, indexed by `docs/README.md`
 
 ## Development commands
 
@@ -45,7 +45,7 @@ composer test:coverage   # XDEBUG_MODE=coverage phpunit, reports to .build/cover
 - `DeadCodeDetectorTest` runs `vendor/bin/phpstan` on the command line for what the test container cannot reproduce: locating the configuration directory, and Extbase known only through `scanDirectories`
 - A new fixture member changes the sorted messages in `Expectations`
 
-Locally, coverage needs Xdebug. CI runs the tests through the shared reusable workflow `tests-php.yml` on PHP 8.2, 8.3, 8.4, 8.5 and 8.6 with highest and lowest dependencies, and lint plus static analysis through the shared `cgl.yml`. Both are thin wrappers, there is no inline CI logic here.
+Locally, coverage needs Xdebug. CI runs the tests through the shared reusable workflow `tests-php.yml` on PHP 8.2, 8.3, 8.4, 8.5 and 8.6 with highest and lowest dependencies, lint plus static analysis through the shared `cgl.yml`, and the documentation check (repo-docs `check-docs` and markdownlint) through the shared `docs.yml`. The workflows are thin wrappers, there is no inline CI logic here.
 
 ## Code style and static analysis
 
@@ -55,7 +55,7 @@ Locally, coverage needs Xdebug. CI runs the tests through the shared reusable wo
 - `composer-require-checker.json` whitelists the `PHPStan\*` and `PhpParser\*` symbols that only exist inside `phpstan.phar`
 - EditorConfig is enforced through `ec` (`.editorconfig`)
 - Every PHP file declares `declare(strict_types=1);`
-- If an option or entry point changes, update `docs/configuration.md` and `docs/entry-points.md`
+- If an option or entry point changes, update the affected chapter (see `docs/README.md`) in the same pull request
 
 ## Git workflow
 
