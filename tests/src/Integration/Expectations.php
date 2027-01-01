@@ -19,9 +19,9 @@ namespace KonradMichalik\PhpStanTypo3DeadCode\Tests\Integration;
 final class Expectations
 {
     // The detector honours @api only inside analysedPaths, which the in-process test container leaves empty.
-    public const PUBLIC_API_IN_PROCESS = 'Unused Fixture\Project\ContextUtility::publicApi';
+    public const string PUBLIC_API_IN_PROCESS = 'Unused Fixture\Project\ContextUtility::publicApi';
 
-    public const DEAD = [
+    public const array DEAD = [
         'Property Fixture\Project\FluidRecord::$identifier is never read',
         'Property Fixture\Project\FluidRecord::$tags is never read',
         'Property Fixture\Project\FluidRecord::$word is never read',
@@ -76,7 +76,7 @@ final class Expectations
     ];
 
     // Reported only while markEventApi is off.
-    public const DEAD_WITHOUT_EVENT_API = [
+    public const array DEAD_WITHOUT_EVENT_API = [
         'Property Fixture\Project\ExampleEvent::$items is never read',
         'Property Fixture\Project\ExampleEvent::$items is never written',
         'Property Fixture\Project\ExampleEvent::$payload is never read',
@@ -88,7 +88,7 @@ final class Expectations
     ];
 
     // Reported only while markExtbaseModels is off and markFluidAccess hides the getters it matches by name.
-    public const DEAD_WITHOUT_EXTBASE_MODELS = [
+    public const array DEAD_WITHOUT_EXTBASE_MODELS = [
         'Property Fixture\Project\Post::$published is never read',
         'Property Fixture\Project\Post::$published is never written',
         'Property Fixture\Project\Post::$tags is never read',
@@ -100,7 +100,7 @@ final class Expectations
         'Unused Fixture\Project\Notification::setTemplate',
     ];
 
-    public const FLUID_ACCESS = [
+    public const array FLUID_ACCESS = [
         'Property Fixture\Project\FluidRecord::$identifier is never read',
         'Unused Fixture\Project\FluidRecord::getAuthor',
         'Unused Fixture\Project\FluidRecord::getSubtitle',
@@ -112,7 +112,7 @@ final class Expectations
         'Unused Fixture\Project\NotAModel::getTitle',
     ];
 
-    public const CONTAINER_CALLS = [
+    public const array CONTAINER_CALLS = [
         'Unused Fixture\Project\EventEmitter::__construct',
         'Unused Fixture\Project\ExampleController::__construct',
         'Unused Fixture\Project\ExampleRepository::initializeObject',

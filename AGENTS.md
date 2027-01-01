@@ -7,7 +7,7 @@ Guidance for coding agents working in this repository.
 A PHPStan extension for [`shipmonk/dead-code-detector`](https://github.com/shipmonk-rnd/dead-code-detector). It marks members as used that TYPO3 reaches from configuration or by convention instead of PHP calls, so the detector stops reporting them as dead.
 
 - Package: `konradmichalik/phpstan-typo3-dead-code`, type `phpstan-extension`, license GPL-3.0-or-later
-- PHP `~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0`, `phpstan/phpstan` `^2.1.41`, `shipmonk/dead-code-detector` `^1.4`, `symfony/yaml`
+- PHP `~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0`, `phpstan/phpstan` `^2.1.41`, `shipmonk/dead-code-detector` `^1.4`, `symfony/yaml`
 - Conflicts with `typo3/class-alias-loader` `<1.2.1`, whose `unregister()` hides `vendor/` from the detector
 
 ## Structure
@@ -45,13 +45,13 @@ composer test:coverage   # XDEBUG_MODE=coverage phpunit, reports to .build/cover
 - `DeadCodeDetectorTest` runs `vendor/bin/phpstan` on the command line for what the test container cannot reproduce: locating the configuration directory, and Extbase known only through `scanDirectories`
 - A new fixture member changes the sorted messages in `Expectations`
 
-Locally, coverage needs Xdebug. CI runs the tests through the shared reusable workflow `tests-php.yml` on PHP 8.2, 8.3, 8.4, 8.5 and 8.6 with highest and lowest dependencies, lint plus static analysis through the shared `cgl.yml`, and the documentation check (repo-docs `check-docs` and markdownlint) through the shared `docs.yml`. The workflows are thin wrappers, there is no inline CI logic here.
+Locally, coverage needs Xdebug. CI runs the tests through the shared reusable workflow `tests-php.yml` on PHP 8.3, 8.4, 8.5 and 8.6 with highest and lowest dependencies, lint plus static analysis through the shared `cgl.yml`, and the documentation check (repo-docs `check-docs` and markdownlint) through the shared `docs.yml`. The workflows are thin wrappers, there is no inline CI logic here.
 
 ## Code style and static analysis
 
 - PHP CS Fixer uses `konradmichalik/php-cs-fixer-preset` (`.php-cs-fixer.php`), including file headers from `composer.json`. `tests/Fixtures` and `tests/Stubs` are excluded, because fixers would change the modifiers the tests depend on
 - PHPStan level max over `src/` and `tests/src/`, with the PHPUnit extension
-- Rector with `withPhpSets(php82: true)` over `src/` and `tests/src/`, `StringClassNameToClassConstantRector` skipped
+- Rector with `withPhpSets(php83: true)` over `src/` and `tests/src/`, `StringClassNameToClassConstantRector` skipped
 - `composer-require-checker.json` whitelists the `PHPStan\*` and `PhpParser\*` symbols that only exist inside `phpstan.phar`
 - EditorConfig is enforced through `ec` (`.editorconfig`)
 - Every PHP file declares `declare(strict_types=1);`

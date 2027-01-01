@@ -29,7 +29,7 @@ final class TargetCollector extends NodeVisitorAbstract
 {
     // Methods TYPO3 calls with method_exists() on an object registered below SC_OPTIONS, as of TYPO3 13 and 14.
     // The list is flat on purpose: a class registered for one hook also gets the names of the others, which keeps the rule simple.
-    private const HOOK_METHODS = [
+    private const array HOOK_METHODS = [
         // DataHandler
         'processDatamap_beforeStart',
         'processDatamap_preProcessFieldArray',

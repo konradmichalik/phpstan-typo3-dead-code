@@ -26,17 +26,17 @@ use function is_string;
  */
 final class Typo3EntrypointProvider extends ReflectionBasedMemberUsageProvider
 {
-    private const EVENT_LISTENER = 'TYPO3\CMS\Core\Attribute\AsEventListener';
+    private const string EVENT_LISTENER = 'TYPO3\CMS\Core\Attribute\AsEventListener';
 
-    private const ALLOWED_CALLABLE = 'TYPO3\CMS\Core\Attribute\AsAllowedCallable';
+    private const string ALLOWED_CALLABLE = 'TYPO3\CMS\Core\Attribute\AsAllowedCallable';
 
-    private const WEBHOOK_MESSAGE = 'TYPO3\CMS\Core\Attribute\WebhookMessage';
+    private const string WEBHOOK_MESSAGE = 'TYPO3\CMS\Core\Attribute\WebhookMessage';
 
-    private const ACTION_CONTROLLER = 'TYPO3\CMS\Extbase\Mvc\Controller\ActionController';
+    private const string ACTION_CONTROLLER = 'TYPO3\CMS\Extbase\Mvc\Controller\ActionController';
 
-    private const DOMAIN_OBJECT_INTERFACE = 'TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface';
+    private const string DOMAIN_OBJECT_INTERFACE = 'TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface';
 
-    private const VIEW_HELPER_INTERFACE = 'TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperInterface';
+    private const string VIEW_HELPER_INTERFACE = 'TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperInterface';
 
     /** @var array<string, true>|null "declaringclass::method", lowercase */
     private ?array $entrypoints = null;

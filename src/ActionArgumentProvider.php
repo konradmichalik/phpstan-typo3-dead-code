@@ -28,7 +28,7 @@ use ShipMonk\PHPStan\DeadCode\Provider\{MemberUsageProvider, VirtualUsageData};
  */
 final readonly class ActionArgumentProvider implements MemberUsageProvider
 {
-    private const ACTION_CONTROLLER = 'TYPO3\CMS\Extbase\Mvc\Controller\ActionController';
+    private const string ACTION_CONTROLLER = 'TYPO3\CMS\Extbase\Mvc\Controller\ActionController';
 
     public function __construct(
         private ReflectionProvider $reflectionProvider,
