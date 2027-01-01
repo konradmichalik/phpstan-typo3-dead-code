@@ -28,9 +28,9 @@ use function is_array;
  */
 final class ConfigurationFiles
 {
-    private const DEPENDENCY_DIRECTORIES = ['vendor', 'node_modules', '.git'];
+    private const array DEPENDENCY_DIRECTORIES = ['vendor', 'node_modules', '.git'];
 
-    private const SKIPPED_DIRECTORIES = [...self::DEPENDENCY_DIRECTORIES, 'Tests', 'Resources'];
+    private const array SKIPPED_DIRECTORIES = [...self::DEPENDENCY_DIRECTORIES, 'Tests', 'Resources'];
 
     /** @var list<string>|null */
     private ?array $discoveredDirectories = null;
