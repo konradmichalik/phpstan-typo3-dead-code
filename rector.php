@@ -21,8 +21,8 @@ return RectorConfig::configure()
         __DIR__.'/src',
         __DIR__.'/tests/src',
     ])
-    ->withPhpVersion(PhpVersion::PHP_82)
-    ->withPhpSets(php82: true)
+    ->withPhpVersion(PhpVersion::PHP_83)
+    ->withPhpSets(php83: true)
     ->withRules([
         AddVoidReturnTypeWhereNoReturnRector::class,
     ])
